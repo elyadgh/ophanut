@@ -117,17 +117,20 @@ pub struct CandidateScore {
 
 /// Lower ordering is better; unsupported or unreachable candidates rank last.
 pub fn compare_candidates(a: &CandidateScore, b: &CandidateScore) -> std::cmp::Ordering {
-    let rank = |candidate: &CandidateScore| {
-        (
-            !candidate.supported_on_platform,
-            !candidate.reachable,
-            candidate.latency_ms.unwrap_or(u32::MAX),
-            candidate.user_priority,
-            candidate.profile_id.as_str(),
-        )
-    };
-
-    rank(a).cmp(&rank(b))
+    (
+        !a.supported_on_platform,
+        !a.reachable,
+        a.latency_ms.unwrap_or(u32::MAX),
+        a.user_priority,
+        a.profile_id.as_str(),
+    )
+        .cmp(&(
+            !b.supported_on_platform,
+            !b.reachable,
+            b.latency_ms.unwrap_or(u32::MAX),
+            b.user_priority,
+            b.profile_id.as_str(),
+        ))
 }
 
 #[cfg(test)]
