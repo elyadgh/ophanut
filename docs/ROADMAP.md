@@ -17,14 +17,14 @@ Exit criteria: CI green; core API reviewed; test claims backed by execution.
 
 ## Phase 1 — specifications and engine selection
 
-Status: preliminary candidate comparison drafted; engine selection is blocked on the product owner's distribution-license decision and a deeper exact-version audit.
+Status: preliminary comparison drafted. The owner confirmed personal/free use, no commercial sale planned, and copyleft acceptable in principle. Engine selection remains pending exact-version technical, security, provenance, and license-compliance audits.
 
 - [x] Initial candidate shortlist and preliminary comparison documented in docs/ENGINE_EVALUATION.md.
 
 - [ ] Confirm supported Windows versions and Android API/ABI matrix.
 - [ ] Confirm required protocols and transports.
-- [ ] Compare candidate engines for both platforms.
-- [ ] Review license, distribution model, source obligations, provenance, security, and maintenance.
+- [x] Create preliminary candidate comparison for both platforms.\n- [ ] Complete exact-version, source-backed comparison and lifecycle verification.
+- [ ] Complete exact-version license/source-obligation, dependency, provenance, security, and maintenance audits (copyleft is acceptable in principle).
 - [ ] Decide single-engine or multi-engine adapter strategy.
 - [ ] Define profile compatibility and migration policy.
 - [ ] Record decision in an ADR.

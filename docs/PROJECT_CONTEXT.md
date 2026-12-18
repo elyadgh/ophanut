@@ -1,77 +1,77 @@
 # OPHANUT — continuity and handoff notes
 
-Read this file and PROJECT_STATUS.md before changing code. This document preserves project intent and decisions so a future development session can resume accurately.
+Read `AGENTS.md`, `docs/AI_HANDOFF.md`, and this file before changing code. This document preserves durable project intent; verify the live repository because any snapshot can become stale.
 
 ## Product identity
 
 - Product: OPHANUT.
 - Targets: Android and Windows.
-- Goal: advanced, premium, stable, maintainable product.
-- Repository: elyadgh/ophanut.
-- This is an independent repository, not a fork.
+- Goal: advanced, stable, maintainable, independently authored application.
+- Repository: `elyadgh/ophanut`.
+- This is not a fork or rebrand.
 - Do not use Aethon/AetherGUI names, logos, icons, UI assets, package identifiers, signing keys, updater URLs, or copied source files in OPHANUT.
 
-## User-approved direction
+## Owner-approved direction
 
-The user requested a standalone OPHANUT application for Android and Windows, with code reviewed and original implementation pushed to their own GitHub repository through Pull Requests. The user explicitly rejected a Fork and asked for durable architecture/project documentation and a complete README.
-
-Feature direction:
+The owner wants an independent Android + Windows client with:
 - Smart Connect.
 - Profile and subscription management.
-- Latency/speed diagnostics.
-- Split tunneling.
-- Protocol/transport selection.
-- Independent updater.
-- Premium original UI.
-- Traffic statistics and connection history.
+- Latency/reachability diagnostics.
+- Split tunneling where supported.
+- Protocol/transport selection based on actual capability.
+- Independent updater and release infrastructure.
+- Original premium UI, traffic statistics, and connection history.
+- Persian localization and RTL support.
 
-These are goals. Always consult PROJECT_STATUS.md for actual implementation state.
+Distribution preference clarified on 2026-12-18:
+- Personal/free use; no commercial sale or monetization planned.
+- Copyleft licensing is acceptable in principle.
+- Keep current Apache-2.0 license for original core code unless a deliberate ADR changes it.
+- Exact dependency licenses, source obligations, notices, provenance, and redistribution conditions must still be audited.
+- Do not repeat the commercial/proprietary-vs-open-source question unless the owner changes this preference.
 
 ## Reference project reviewed
 
-Public reference: hamvex/AetherGUI.
+Public reference: `hamvex/AetherGUI`.
 
-First-pass review covered product documentation, Windows Tauri configuration, Rust project configuration, Android manifest/build configuration, and selected Android connection/integrity lifecycle source. The reference uses a Windows Tauri/Rust/frontend client and a native Java Android client built around Android VpnService.
-
-This was an architecture review, not a complete line-by-line source audit, dependency audit, or runtime verification. Never claim every source file has been reviewed.
+First-pass review covered product documentation, Windows Tauri configuration, Rust project configuration, Android manifest/build configuration, and selected Android connection/integrity lifecycle source. This was an architecture review, not a complete line-by-line source audit, dependency audit, or runtime verification.
 
 ## Clean-room and licensing rules
 
 - Do not copy source files or assets from the reference repository.
 - Reimplement product behavior from independently written specifications.
-- Before adopting a library, engine, or binary, record source, exact version, checksum/signature, supported platforms, license, redistribution conditions, source obligations, provenance, and maintenance/security status.
+- Before adopting a library, engine, or binary, record source, exact version/commit, checksum/signature, supported platforms, license, redistribution conditions, source obligations, provenance, maintenance, and security status.
 - The reference repository declares AGPL-3.0 and has separate third-party components and trademark terms. A source license does not automatically grant trademark rights.
 - Keep OPHANUT branding, app IDs, signing identity, update endpoints, and release metadata independent.
 - Do not claim OPHANUT owns third-party protocols, libraries, or engines.
 
 ## Current codebase
 
-The current implementation is intentionally small:
-- core/Cargo.toml
-- core/src/lib.rs
-- .github/workflows/core-ci.yml
+- `core/Cargo.toml`: Rust package `ophanut-core`, version 0.1.0, edition 2021, Apache-2.0.
+- `core/src/lib.rs`: platform-neutral domain enums, connection state guard, profile validation, latency/traffic structs, candidate ranking, and seven unit tests.
+- `.github/workflows/core-ci.yml`: stable Rust fmt/test/Clippy workflow.
+- No Android or Windows application project and no networking engine integration exist.
 
-The foundation and Core CI are merged to main. No engine or platform app has been selected or integrated.
+## Verified CI snapshot
 
-The Rust crate contains domain types, a state-transition guard, profile validation, and a simple candidate comparator with unit tests. It does not open sockets, create a VPN, modify routes, persist data, or call platform APIs.
+Main SHA before the AI continuity documentation PR: `6dd3a097cea1c4654afc59f406c1442ddd6331e7`.
+GitHub Actions run `50341696167` completed successfully:
+- formatting check passed;
+- 7 Rust unit tests passed;
+- Clippy passed with warnings denied.
+
+This validates only the Rust core. It does not validate a VPN tunnel or either platform application.
 
 ## GitHub workflow
 
-Foundation PR #1 and engine-evaluation PR #2 are merged to main. Before starting new work, inspect the latest main head, open PRs, and CI state. Continue in a new feature branch for separate work; never force-push or rewrite user commits. Inspect the current branch head and PR state before pushing. Continue in a new feature branch for separate work, or update the existing PR branch only when the change belongs to the same foundation scope. Never force-push or rewrite user commits.
-
-## Required procedure for future sessions
-
-1. Read README, PROJECT_CONTEXT, PROJECT_STATUS, ROADMAP, and relevant architecture/ADR docs.
-2. Inspect current repository tree and branch/PR state; this handoff may be stale.
-3. Confirm target branch before pushing.
-4. Make small, reviewable commits on a feature branch.
-5. Add tests with behavior changes.
-6. Run available formatting, lint, unit, and build checks. Report exactly what ran and what did not.
-7. Update status, roadmap, and ADRs where appropriate.
-8. Open/update a PR with summary, risks, validation, and remaining work.
-9. The user has authorized routine merges after review and all applicable CI checks pass. Never merge a failing, incomplete, or unreviewed PR.
-10. Do not claim an artifact exists unless it was actually built.
+- Main is the stable integration branch.
+- Start every task by checking latest main SHA, open PRs, and CI.
+- Use focused feature branches and PRs; never force-push or rewrite commits.
+- The owner requested each addition be reviewed and merged rather than accumulating.
+- Routine merge is authorized after review and all applicable checks pass. Never merge failing or unreviewed work.
+- Update handoff, status, roadmap, and ADRs in the same PR as relevant.
+- Verify post-merge state and CI.
 
 ## Next concrete action
 
-Core CI is established and passing. The preliminary engine comparison is merged. The next required product decision is whether OPHANUT is permissive open source, copyleft open source, or proprietary; then complete exact-version license/provenance review and isolated TUN lifecycle prototypes before recording an engine ADR.
+Follow `docs/NEXT_TASK.md`: complete exact-version engine audits, validate required protocol/transport needs, then write a separate engine-selection ADR. No engine is selected yet. Do not start full platform app work or claim a VPN works.
