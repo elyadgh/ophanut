@@ -158,10 +158,7 @@ mod tests {
             priority: 1,
         };
 
-        assert_eq!(
-            profile.validate(),
-            Err(ProfileValidationError::EmptyId)
-        );
+        assert_eq!(profile.validate(), Err(ProfileValidationError::EmptyId));
     }
 
     #[test]
@@ -175,10 +172,7 @@ mod tests {
             priority: 1,
         };
 
-        assert_eq!(
-            profile.validate(),
-            Err(ProfileValidationError::EmptyName)
-        );
+        assert_eq!(profile.validate(), Err(ProfileValidationError::EmptyName));
     }
 
     #[test]
@@ -198,10 +192,7 @@ mod tests {
             user_priority: 1,
         };
 
-        assert_eq!(
-            compare_candidates(&fast, &slow),
-            std::cmp::Ordering::Less
-        );
+        assert_eq!(compare_candidates(&fast, &slow), std::cmp::Ordering::Less);
     }
 
     #[test]
