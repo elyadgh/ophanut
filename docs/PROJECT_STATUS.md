@@ -22,7 +22,8 @@ Engine evaluation PR: #2 (merged)
 - Deterministic candidate ordering helper for Smart Connect.
 - Unit tests for state transitions, profile validation, and candidate ranking.
 - GitHub Actions CI for formatting, Rust unit tests, and Clippy.
-- Initial architecture and reference-project audit documents.\n- Preliminary Android/Windows engine comparison in docs/ENGINE_EVALUATION.md (no engine selected).
+- Initial architecture and reference-project audit documents.
+- Preliminary Android/Windows engine comparison in docs/ENGINE_EVALUATION.md (no engine selected).
 
 ## Not implemented
 
