@@ -18,4 +18,5 @@ Include what changed and why, affected platforms, security/privacy/license impli
 - Never commit signing keys, tokens, credentials, private subscription URLs, or user configuration.
 - Never copy reference-project source or assets into OPHANUT.
 - Do not describe a stub or mock as a working feature.
-- Do not merge a PR without repository-owner approval.
+- Every PR must be reviewed and pass all applicable CI checks before merge.
+- Routine merge authority has been delegated by the repository owner for reviewed, green PRs. Preserve the owner's right to direct otherwise.

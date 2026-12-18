@@ -9,10 +9,10 @@ For the existing Rust core: Git and stable Rust/Cargo. Android and Windows toolc
 Run from repository root:
 
     cargo fmt --manifest-path core/Cargo.toml -- --check
-    cargo test --manifest-path core/Cargo.toml
-    cargo clippy --manifest-path core/Cargo.toml --all-targets -- -D warnings
+    cargo test --manifest-path core/Cargo.toml --locked
+    cargo clippy --manifest-path core/Cargo.toml --locked --all-targets -- -D warnings
 
-Record exact output if a command is unavailable or fails. Do not mark tests green without actually running them.
+The same checks run in GitHub Actions through `.github/workflows/core-ci.yml`. A check is complete only when its actual run is green; adding a workflow is not evidence that the code passed.
 
 ## Branch and pull request workflow
 
@@ -20,7 +20,8 @@ Record exact output if a command is unavailable or fails. Do not mark tests gree
 - Use focused feature branches, e.g. feat/profile-schema or fix/session-cleanup.
 - Keep each PR reviewable.
 - Do not force-push or rewrite user commits.
-- Do not merge without owner approval.
+- Every PR must receive a code review and pass all applicable checks before merge.
+- The repository owner has authorized the maintainer workflow to merge reviewed, green PRs; do not wait for a separate approval for each routine merge.
 - Include summary, design impact, security/privacy impact, test commands/results, limitations, and follow-up work.
 
 ## Coding conventions

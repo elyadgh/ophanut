@@ -1,0 +1,43 @@
+name: Core CI
+
+on:
+  pull_request:
+    paths:
+      - "core/**"
+      - ".github/workflows/core-ci.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "core/**"
+      - ".github/workflows/core-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-core:
+    name: Rust core (format, test, clippy)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check formatting
+        run: cargo fmt --manifest-path core/Cargo.toml -- --check
+
+      - name: Run unit tests
+        run: cargo test --manifest-path core/Cargo.toml --locked
+
+      - name: Run Clippy
+        run: cargo clippy --manifest-path core/Cargo.toml --locked --all-targets -- -D warnings
