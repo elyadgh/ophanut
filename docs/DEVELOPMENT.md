@@ -9,8 +9,8 @@ For the existing Rust core: Git and stable Rust/Cargo. Android and Windows toolc
 Run from repository root:
 
     cargo fmt --manifest-path core/Cargo.toml -- --check
-    cargo test --manifest-path core/Cargo.toml --locked
-    cargo clippy --manifest-path core/Cargo.toml --locked --all-targets -- -D warnings
+    cargo test --manifest-path core/Cargo.toml
+    cargo clippy --manifest-path core/Cargo.toml --all-targets -- -D warnings
 
 The same checks run in GitHub Actions through `.github/workflows/core-ci.yml`. A check is complete only when its actual run is green; adding a workflow is not evidence that the code passed.
 
