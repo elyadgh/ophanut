@@ -1,0 +1,9 @@
+[package]
+name = "ophanut-core"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Platform-neutral domain model for OPHANUT"
+
+[lib]
+path = "src/lib.rs"
