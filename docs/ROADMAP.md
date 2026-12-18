@@ -1,0 +1,110 @@
+# OPHANUT roadmap
+
+Milestones are dependency-ordered. A phase is complete only when its acceptance criteria are met and status is updated in PROJECT_STATUS.md.
+
+## Phase 0 — independent foundation
+
+Status: implementation drafted; runtime test verification pending.
+
+- [x] Independent repository baseline.
+- [x] Initial architecture and clean-room reference audit.
+- [x] Rust domain types and state transitions.
+- [x] Initial unit tests authored.
+- [ ] CI runs formatting, lint, and tests.
+- [ ] Rust API and lint output reviewed.
+
+Exit criteria: CI green; core API reviewed; test claims backed by execution.
+
+## Phase 1 — specifications and engine selection
+
+- [ ] Confirm supported Windows versions and Android API/ABI matrix.
+- [ ] Confirm required protocols and transports.
+- [ ] Compare candidate engines for both platforms.
+- [ ] Review license, distribution model, source obligations, provenance, security, and maintenance.
+- [ ] Decide single-engine or multi-engine adapter strategy.
+- [ ] Define profile compatibility and migration policy.
+- [ ] Record decision in an ADR.
+
+Exit criteria: written engine decision, license review, and platform capability matrix.
+
+## Phase 2 — native application shells
+
+Windows:
+- [ ] Desktop shell and OPHANUT-specific bundle identifier.
+- [ ] Typed frontend-to-native command boundary.
+- [ ] Settings and structured redacted logging.
+- [ ] Narrow privilege/elevation boundary.
+- [ ] Build and packaging pipeline.
+
+Android:
+- [ ] Native application shell and OPHANUT-owned application ID.
+- [ ] VPN consent and service lifecycle skeleton.
+- [ ] Foreground notification and cleanup behavior.
+- [ ] API/ABI compatibility checks and Android CI.
+- [ ] Signing key kept outside source control.
+
+Exit criteria: both shells build and launch; neither advertises a VPN connection before engine integration.
+
+## Phase 3 — profiles and configuration
+
+- [ ] Versioned profile schema.
+- [ ] Parser/validator with malformed-input and size-limit tests.
+- [ ] Local persistence and migration.
+- [ ] Safe import/export.
+- [ ] Subscription refresh with TLS, timeouts, limits, and last-known-good rollback.
+- [ ] Secret redaction.
+
+Exit criteria: profile round-trip and migration tests pass; invalid input rejected safely; secrets not exposed.
+
+## Phase 4 — first end-to-end connection
+
+- [ ] Engine adapter interface.
+- [ ] Integrate selected engine on one platform.
+- [ ] Verify native payload provenance and integrity.
+- [ ] Session start/stop/cancel and readiness signaling.
+- [ ] Bounded reachability verification.
+- [ ] Transactional route setup and rollback.
+- [ ] Startup failure, disconnect, crash recovery, and repeated connect/disconnect tests.
+
+Exit criteria: real tunnel works in controlled tests and cleans up after cancellation/failure.
+
+## Phase 5 — second platform and parity
+
+- [ ] Integrate engine on second platform.
+- [ ] Platform-specific routing and permission behavior.
+- [ ] Cross-platform profile compatibility tests.
+- [ ] Document capability gaps and platform differences.
+
+Exit criteria: core workflows work on both platforms with documented differences.
+
+## Phase 6 — advanced features
+
+- [ ] Smart Connect probes, ranking, timeouts, cancellation.
+- [ ] Latency/reachability diagnostics.
+- [ ] Reconnect/backoff.
+- [ ] Traffic counters and session history.
+- [ ] Split tunneling.
+- [ ] Capability-driven protocol/transport selector.
+- [ ] Persian/RTL and accessibility verification.
+
+Exit criteria: integration-tested features accurately reflect platform support.
+
+## Phase 7 — updates and release hardening
+
+- [ ] OPHANUT-owned release metadata and endpoints.
+- [ ] Signed update manifest and artifact digest verification.
+- [ ] Key rotation and rollback protection.
+- [ ] Android package signature continuity.
+- [ ] Windows installer signing and provenance.
+- [ ] Privacy policy and diagnostic consent.
+- [ ] Dependency/license inventory and security review.
+- [ ] Staged beta and rollback plan.
+
+Exit criteria: reproducible, signed, verified, documented, tested release artifacts.
+
+## Not approved by default
+
+- Reusing reference-project trademarks or visual assets.
+- Shipping unreviewed third-party binaries.
+- Collecting analytics by default.
+- Claiming anonymity, guaranteed censorship circumvention, or perfect security.
