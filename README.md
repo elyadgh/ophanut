@@ -87,6 +87,7 @@ The existing root LICENSE is Apache-2.0 for original repository material covered
 | [Security policy](docs/SECURITY.md) | Threat model and required controls |
 | [Release checklist](docs/RELEASE_CHECKLIST.md) | Distribution gates |
 | [Source audit](docs/source-audit.md) | Reference-project lessons and clean-room boundaries |
+| [Engine evaluation](docs/ENGINE_EVALUATION.md) | Preliminary Android/Windows engine and license comparison |
 | [Contributing](CONTRIBUTING.md) | Branch and PR conventions |
 
 ## Important disclaimer

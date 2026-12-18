@@ -3,11 +3,11 @@
 Last updated: 2026-12-18  
 Repository: elyadgh/ophanut  
 Foundation branch: feat/independent-foundation  
-Foundation PR: #1 (open; review complete; awaiting merge)
+Foundation PR: #1 (merged)
 
 ## Executive status
 
-**Phase:** 0 — repository and domain foundation.  
+**Phase:** 1 — specifications and engine evaluation.  
 **Product readiness:** not usable as a VPN client.  
 **Build verification:** GitHub Actions Core CI passed on commit `d7bb5bdb6f4e6f671c0cdb162f6f211b1ee11d1e` using stable Rust 1.100.1.
 

@@ -49,6 +49,9 @@ This was an architecture review, not a complete line-by-line source audit, depen
 The current implementation is intentionally small:
 - core/Cargo.toml
 - core/src/lib.rs
+- .github/workflows/core-ci.yml
+
+The foundation and Core CI are merged to main. No engine or platform app has been selected or integrated.
 
 The Rust crate contains domain types, a state-transition guard, profile validation, and a simple candidate comparator with unit tests. It does not open sockets, create a VPN, modify routes, persist data, or call platform APIs.
 
@@ -71,4 +74,4 @@ Foundation work is on feat/independent-foundation and proposed to main through P
 
 ## Next concrete action
 
-Core CI is established and passing. Next, prepare an evidence-based networking engine comparison for Windows and Android before choosing or integrating an engine.
+Core CI is established and passing. A preliminary engine comparison is in PR #2. The next required product decision is whether OPHANUT is permissive open source, copyleft open source, or proprietary; then complete exact-version license/provenance review and isolated TUN lifecycle prototypes before recording an engine ADR.
