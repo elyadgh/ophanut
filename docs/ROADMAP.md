@@ -17,6 +17,10 @@ Exit criteria: CI green; core API reviewed; test claims backed by execution.
 
 ## Phase 1 — specifications and engine selection
 
+Status: preliminary candidate comparison drafted; engine selection is blocked on the product owner's distribution-license decision and a deeper exact-version audit.
+
+- [x] Initial candidate shortlist and preliminary comparison documented in docs/ENGINE_EVALUATION.md.
+
 - [ ] Confirm supported Windows versions and Android API/ABI matrix.
 - [ ] Confirm required protocols and transports.
 - [ ] Compare candidate engines for both platforms.
