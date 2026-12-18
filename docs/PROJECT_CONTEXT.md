@@ -57,7 +57,7 @@ The Rust crate contains domain types, a state-transition guard, profile validati
 
 ## GitHub workflow
 
-Foundation work is on feat/independent-foundation and proposed to main through PR #1. The current PR includes the Rust CI workflow; check current PR state and checks before proceeding. Inspect the current branch head and PR state before pushing. Continue in a new feature branch for separate work, or update the existing PR branch only when the change belongs to the same foundation scope. Never force-push or rewrite user commits.
+Foundation PR #1 and engine-evaluation PR #2 are merged to main. Before starting new work, inspect the latest main head, open PRs, and CI state. Continue in a new feature branch for separate work; never force-push or rewrite user commits. Inspect the current branch head and PR state before pushing. Continue in a new feature branch for separate work, or update the existing PR branch only when the change belongs to the same foundation scope. Never force-push or rewrite user commits.
 
 ## Required procedure for future sessions
 
@@ -74,4 +74,4 @@ Foundation work is on feat/independent-foundation and proposed to main through P
 
 ## Next concrete action
 
-Core CI is established and passing. A preliminary engine comparison is in PR #2. The next required product decision is whether OPHANUT is permissive open source, copyleft open source, or proprietary; then complete exact-version license/provenance review and isolated TUN lifecycle prototypes before recording an engine ADR.
+Core CI is established and passing. The preliminary engine comparison is merged. The next required product decision is whether OPHANUT is permissive open source, copyleft open source, or proprietary; then complete exact-version license/provenance review and isolated TUN lifecycle prototypes before recording an engine ADR.

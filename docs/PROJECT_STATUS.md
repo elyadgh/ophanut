@@ -3,7 +3,8 @@
 Last updated: 2026-12-18  
 Repository: elyadgh/ophanut  
 Foundation branch: feat/independent-foundation  
-Foundation PR: #1 (merged)
+Foundation PR: #1 (merged)  
+Engine evaluation PR: #2 (merged)
 
 ## Executive status
 
@@ -22,6 +23,7 @@ Foundation PR: #1 (merged)
 - Unit tests for state transitions, profile validation, and candidate ranking.
 - GitHub Actions CI for formatting, Rust unit tests, and Clippy.
 - Initial architecture and reference-project audit documents.
+- Preliminary Android/Windows engine comparison in docs/ENGINE_EVALUATION.md (no engine selected).
 
 ## Not implemented
 
