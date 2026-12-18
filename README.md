@@ -18,15 +18,19 @@ OPHANUT is its own product, codebase, identity, and release process. This reposi
 - OPHANUT-owned update metadata, signing identity, and release channels.
 - Persian localization and right-to-left layout.
 
-These are goals, not claims that the features already work. See [Project status](docs/PROJECT_STATUS.md) and [Roadmap](docs/ROADMAP.md).
+These are goals, not claims that the features already work. See [AI handoff](docs/AI_HANDOFF.md), [Project status](docs/PROJECT_STATUS.md), [Next task](docs/NEXT_TASK.md), and [Roadmap](docs/ROADMAP.md).
 
 ## Repository structure
 
     ophanut/
+    ├── AGENTS.md              # Instructions for AI coding agents and contributors
     ├── core/                 # Implemented: platform-neutral Rust domain foundation
     ├── docs/
     │   ├── architecture/     # System and platform architecture
     │   ├── decisions/        # Architecture Decision Records
+    │   ├── AI_HANDOFF.md       # First-read handoff for future AI sessions
+    │   ├── NEXT_TASK.md        # Exact next engineering task and acceptance criteria
+    │   ├── SESSION_LOG.md      # Chronological verified work log
     │   ├── PROJECT_STATUS.md
     │   ├── ROADMAP.md
     │   ├── PROJECT_CONTEXT.md
@@ -49,6 +53,10 @@ Directories marked planned are targets and may not exist until their implementat
 4. Platform and engine adapters: Windows networking, Android VPN service, and a separately selected networking engine.
 
 Read the [architecture index](docs/architecture/README.md) for boundaries, lifecycle, data flow, and platform responsibilities.
+
+## Continuing with an AI coding assistant
+
+Start with [AGENTS.md](AGENTS.md), then read [docs/AI_HANDOFF.md](docs/AI_HANDOFF.md). The handoff records the last verified repository snapshot, owner decisions, implemented and missing features, engineering constraints, and the next task. Always verify the live main branch and CI before making changes.
 
 ## Development quick start
 

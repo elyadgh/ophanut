@@ -2,38 +2,38 @@
 
 Last updated: 2026-12-18  
 Repository: elyadgh/ophanut  
-Foundation branch: feat/independent-foundation  
-Foundation PR: #1 (merged)  
-Engine evaluation PR: #2 (merged)
+Last verified main SHA before this documentation PR: `6dd3a097cea1c4654afc59f406c1442ddd6331e7`  
+Latest main CI run for that SHA: `50341696167` — success
 
 ## Executive status
 
-**Phase:** 1 — specifications and engine evaluation.  
+**Phase:** 1 — product requirements and networking-engine evaluation.  
 **Product readiness:** not usable as a VPN client.  
-**Build verification:** GitHub Actions Core CI passed on commit `d7bb5bdb6f4e6f671c0cdb162f6f211b1ee11d1e` using stable Rust 1.100.1.
+**Distribution intent:** personal/free use; no commercial sale or monetization planned; copyleft is acceptable in principle. Current Apache-2.0 license for original OPHANUT code remains unchanged.
 
 ## Implemented in the repository
 
-- Initial ophanut-core Rust crate.
+- Initial `ophanut-core` Rust crate.
 - Domain enums for platform, protocol, transport, and connection state.
 - Connection-state transition guard.
 - Basic connection-profile validation.
 - Latency and traffic-counter data structures.
 - Deterministic candidate ordering helper for Smart Connect.
-- Unit tests for state transitions, profile validation, and candidate ranking.
+- Seven Rust unit tests.
 - GitHub Actions CI for formatting, Rust unit tests, and Clippy.
-- Initial architecture and reference-project audit documents.
-- Preliminary Android/Windows engine comparison in docs/ENGINE_EVALUATION.md (no engine selected).
+- Architecture, development, security, release, and reference-audit documentation.
+- Preliminary Android/Windows engine comparison in `docs/ENGINE_EVALUATION.md`.
+- AI continuation documentation and repository-level AI contributor instructions are being added in this change.
 
 ## Not implemented
 
 - Android application module, manifest, Activity, or VpnService.
-- Windows desktop shell, Tauri project, Windows service, or route manager.
+- Windows desktop shell, Tauri project, Windows service, TUN integration, or route manager.
 - VPN/TUN implementation or packet forwarding.
 - Protocol engine selected, downloaded, built, or bundled.
 - Profile persistence, encryption-at-rest, import/export, or subscription parser.
 - Smart Connect probe scheduler or history store.
-- Latency test implementation.
+- Real latency/reachability test implementation.
 - Split tunneling.
 - Update client, signed manifest, signing key management, or release channel.
 - Telemetry/diagnostics pipeline.
@@ -42,28 +42,29 @@ Engine evaluation PR: #2 (merged)
 
 ## Validation matrix
 
-| Check | State | Notes |
+| Check | State | Evidence |
 |---|---|---|
-| Repository tree reviewed | Done | GitHub source inspected |
-| Reference architecture review | Partial | Not a complete security audit |
-| Rust unit tests authored | Done | Unit tests are in core/src/lib.rs |
-| Rust formatting | Passed | Core CI run #4 on commit `d7bb5bdb6f4e6f671c0cdb162f6f211b1ee11d1e` |
-| Rust unit tests executed | Passed | 7 passed; 0 failed in Core CI run #4 |
-| Rust Clippy | Passed | `-D warnings`; Core CI run #4 |
-| Android build | Not started | Module does not exist |
+| Repository and architecture docs | Done | Current main tree inspected |
+| Reference architecture review | Partial | First-pass review only; not a full security audit |
+| Rust unit tests authored | Done | `core/src/lib.rs` |
+| Rust formatting | Passed | Main workflow run `50341696167` |
+| Rust unit tests executed | Passed | Main workflow run `50341696167`; 7 passed |
+| Rust Clippy | Passed | Main workflow run `50341696167`; warnings denied |
+| Android build | Not started | Android module does not exist |
 | Windows build | Not started | Desktop module does not exist |
-| Dependency audit | Not started | No engine selected |
+| Engine/dependency audit | Partial | Preliminary comparison only; exact-version audit pending |
 | Release signing | Not started | No signing identity configured |
 
 ## Immediate next tasks
 
-1. Prepare an evidence-based engine evaluation matrix covering platform/protocol coverage, license, provenance, maintenance, security, and packaging.
-2. Confirm the supported Windows versions and Android API/ABI matrix.
-3. Record the engine decision in an ADR before integration.
-4. Create the Windows shell with an OPHANUT-specific application identity.
-5. Create the Android shell with an OPHANUT-specific application ID and VPN service boundary.
-6. Define a versioned profile schema and parser tests.
-7. Implement session coordination and lifecycle integration tests.
+1. Inspect latest main, open PRs, and CI before beginning.
+2. Complete exact-version source, license, dependency, provenance, security, and platform-lifecycle audits for sing-box and Xray-core; resolve Mihomo's license discrepancy before considering it.
+3. Confirm required protocols/transports from actual intended server/profile use cases; do not infer requirements from enum names.
+4. Record the engine recommendation and alternatives in a dedicated ADR.
+5. Prototype engine lifecycle and TUN integration on one platform before full UI work.
+6. Create independent Windows and Android shells after platform boundaries and engine interface are clear.
+
+Detailed next action: [docs/NEXT_TASK.md](NEXT_TASK.md). AI session handoff: [docs/AI_HANDOFF.md](AI_HANDOFF.md).
 
 ## Status update rules
 

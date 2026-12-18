@@ -69,12 +69,16 @@ A candidate cannot be selected until it passes all mandatory gates:
 - Upstream provenance, pinned release artifacts, hashes/signatures, maintenance activity, and security advisories are reviewed.
 - A small prototype passes DNS, IPv4/IPv6, UDP, network-change, sleep/resume, and disconnect leak tests on both platforms.
 
-## Open decision required from the product owner
+## Owner's distribution preference (confirmed 2026-12-18)
 
-Confirm the intended OPHANUT distribution model before an engine ADR is written:
+The owner intends personal/free use, has no plan to sell or monetize OPHANUT, and accepts copyleft licensing in principle. Commercial/proprietary distribution is no longer a blocker for engine evaluation. This does not waive license obligations. The current Apache-2.0 license for original OPHANUT core code remains unchanged unless deliberately revised in a reviewed ADR.
 
-- Permissive open source (for example, keep OPHANUT under Apache-2.0 or a compatible permissive license).
-- Copyleft open source (willing to publish the combined application under the applicable engine license where required).
-- Proprietary/closed-source application.
+## Remaining gates before engine selection
 
-Until this is confirmed, this evaluation remains preliminary and no engine integration should be committed.
+- Audit exact release tags/commits, source headers, transitive dependencies, native components, notices, redistribution and source obligations.
+- Confirm actual required protocol/transport combinations from intended profiles rather than inferring them from enum names.
+- Verify Android API/ABI, VpnService/TUN descriptor lifecycle, Windows TUN/route/DNS handling, readiness, cancellation, cleanup, packaging, and supported OS versions.
+- Review upstream maintenance, security advisories, provenance, and artifact signatures/hashes.
+- Write a separate engine-selection ADR before integrating or bundling any engine.
+
+No engine is selected or integrated yet. Follow docs/NEXT_TASK.md for the exact sequence.
