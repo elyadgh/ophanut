@@ -4,14 +4,14 @@ Milestones are dependency-ordered. A phase is complete only when its acceptance 
 
 ## Phase 0 — independent foundation
 
-Status: implementation drafted; runtime test verification pending.
+Status: foundation implemented; Core CI passed on 2026-12-18.
 
 - [x] Independent repository baseline.
 - [x] Initial architecture and clean-room reference audit.
 - [x] Rust domain types and state transitions.
 - [x] Initial unit tests authored.
-- [ ] CI runs formatting, lint, and tests.
-- [ ] Rust API and lint output reviewed.
+- [x] CI runs formatting, lint, and tests.
+- [x] Rust API and lint output reviewed.
 
 Exit criteria: CI green; core API reviewed; test claims backed by execution.
 

@@ -54,7 +54,7 @@ The Rust crate contains domain types, a state-transition guard, profile validati
 
 ## GitHub workflow
 
-Foundation work is on feat/independent-foundation and proposed to main through draft PR #1. Inspect the current branch head and PR state before pushing. Continue in a new feature branch for separate work, or update the existing PR branch only when the change belongs to the same foundation scope. Never force-push or rewrite user commits.
+Foundation work is on feat/independent-foundation and proposed to main through PR #1. The current PR includes the Rust CI workflow; check current PR state and checks before proceeding. Inspect the current branch head and PR state before pushing. Continue in a new feature branch for separate work, or update the existing PR branch only when the change belongs to the same foundation scope. Never force-push or rewrite user commits.
 
 ## Required procedure for future sessions
 
@@ -66,9 +66,9 @@ Foundation work is on feat/independent-foundation and proposed to main through d
 6. Run available formatting, lint, unit, and build checks. Report exactly what ran and what did not.
 7. Update status, roadmap, and ADRs where appropriate.
 8. Open/update a PR with summary, risks, validation, and remaining work.
-9. Do not merge unless the user explicitly asks.
+9. The user has authorized routine merges after review and all applicable CI checks pass. Never merge a failing, incomplete, or unreviewed PR.
 10. Do not claim an artifact exists unless it was actually built.
 
 ## Next concrete action
 
-Add CI for the core Rust crate and verify existing tests. Then prepare an evidence-based networking engine comparison for Windows and Android before choosing or integrating an engine.
+Core CI is established and passing. Next, prepare an evidence-based networking engine comparison for Windows and Android before choosing or integrating an engine.

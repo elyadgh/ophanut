@@ -3,13 +3,13 @@
 Last updated: 2026-12-18  
 Repository: elyadgh/ophanut  
 Foundation branch: feat/independent-foundation  
-Foundation PR: #1
+Foundation PR: #1 (open; review complete; awaiting merge)
 
 ## Executive status
 
 **Phase:** 0 — repository and domain foundation.  
 **Product readiness:** not usable as a VPN client.  
-**Build verification:** automated Rust CI has been added to the foundation PR. Results must be read from the PR's actual workflow run before any test is marked as passing.
+**Build verification:** GitHub Actions Core CI passed on commit `d7bb5bdb6f4e6f671c0cdb162f6f211b1ee11d1e` using stable Rust 1.100.1.
 
 ## Implemented in the repository
 
@@ -20,7 +20,7 @@ Foundation PR: #1
 - Latency and traffic-counter data structures.
 - Deterministic candidate ordering helper for Smart Connect.
 - Unit tests for state transitions, profile validation, and candidate ranking.
-- GitHub Actions CI for formatting, Rust unit tests, and Clippy (workflow added; execution pending).
+- GitHub Actions CI for formatting, Rust unit tests, and Clippy.
 - Initial architecture and reference-project audit documents.
 
 ## Not implemented
@@ -45,9 +45,9 @@ Foundation PR: #1
 | Repository tree reviewed | Done | GitHub source inspected |
 | Reference architecture review | Partial | Not a complete security audit |
 | Rust unit tests authored | Done | Unit tests are in core/src/lib.rs |
-| Rust formatting | Pending CI | Workflow added; result not yet observed |
-| Rust unit tests executed | Pending CI | Do not report as passing until run succeeds |
-| Rust Clippy | Pending CI | Warnings are treated as errors |
+| Rust formatting | Passed | Core CI run #4 on commit `d7bb5bdb6f4e6f671c0cdb162f6f211b1ee11d1e` |
+| Rust unit tests executed | Passed | 7 passed; 0 failed in Core CI run #4 |
+| Rust Clippy | Passed | `-D warnings`; Core CI run #4 |
 | Android build | Not started | Module does not exist |
 | Windows build | Not started | Desktop module does not exist |
 | Dependency audit | Not started | No engine selected |
@@ -55,9 +55,9 @@ Foundation PR: #1
 
 ## Immediate next tasks
 
-1. Obtain a successful CI run for formatting, tests, and Clippy.
-2. Review the core API and address any CI findings.
-3. Define an engine evaluation matrix covering platforms, protocols, licenses, provenance, maintenance, and security.
+1. Prepare an evidence-based engine evaluation matrix covering platform/protocol coverage, license, provenance, maintenance, security, and packaging.
+2. Confirm the supported Windows versions and Android API/ABI matrix.
+3. Record the engine decision in an ADR before integration.
 4. Create the Windows shell with an OPHANUT-specific application identity.
 5. Create the Android shell with an OPHANUT-specific application ID and VPN service boundary.
 6. Define a versioned profile schema and parser tests.
