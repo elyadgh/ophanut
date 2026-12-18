@@ -74,4 +74,4 @@ Foundation work is on feat/independent-foundation and proposed to main through P
 
 ## Next concrete action
 
-Core CI is established and passing. A preliminary engine comparison is in PR #2. The next required product decision is whether OPHANUT is permissive open source, copyleft open source, or proprietary; then complete exact-version license/provenance review and isolated TUN lifecycle prototypes before recording an engine ADR.
+Core CI is established and passing. The preliminary engine comparison is merged. The next required product decision is whether OPHANUT is permissive open source, copyleft open source, or proprietary; then complete exact-version license/provenance review and isolated TUN lifecycle prototypes before recording an engine ADR.
