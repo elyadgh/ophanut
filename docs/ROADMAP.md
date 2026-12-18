@@ -23,7 +23,8 @@ Status: preliminary comparison drafted. The owner confirmed personal/free use, n
 
 - [ ] Confirm supported Windows versions and Android API/ABI matrix.
 - [ ] Confirm required protocols and transports.
-- [x] Create preliminary candidate comparison for both platforms.\n- [ ] Complete exact-version, source-backed comparison and lifecycle verification.
+- [x] Create preliminary candidate comparison for both platforms.
+- [ ] Complete exact-version, source-backed comparison and lifecycle verification.
 - [ ] Complete exact-version license/source-obligation, dependency, provenance, security, and maintenance audits (copyleft is acceptable in principle).
 - [ ] Decide single-engine or multi-engine adapter strategy.
 - [ ] Define profile compatibility and migration policy.
