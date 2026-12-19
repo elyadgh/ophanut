@@ -226,9 +226,11 @@ impl FileDatasetStore {
 
         snapshots.sort_by(|left, right| right.0.cmp(&left.0));
         let had_snapshots = !snapshots.is_empty();
-        for (_, path) in snapshots {
+        for (filename_version, path) in snapshots {
             if let Ok(dataset) = read_and_verify_snapshot(&path) {
-                return Ok(Some(dataset));
+                if dataset.metadata.version == filename_version {
+                    return Ok(Some(dataset));
+                }
             }
         }
         if had_snapshots {
@@ -486,6 +488,22 @@ mod tests {
         store.replace_atomically(first.clone()).unwrap();
         store.replace_atomically(first.clone()).unwrap();
         assert_eq!(store.load_latest().unwrap(), Some(first));
+    }
+
+    #[test]
+    fn file_store_reports_corruption_when_no_valid_snapshot_remains() {
+        let directory = tempfile::tempdir().unwrap();
+        let mut store = FileDatasetStore::new(directory.path());
+        let first = candidate("20261219T130000Z-000001", "192.0.2.0/24\\n2001:db8::/32");
+        store.replace_atomically(first).unwrap();
+
+        let path = directory.path().join(snapshot_filename("20261219T130000Z-000001"));
+        fs::write(path, b"corrupted").unwrap();
+
+        assert!(matches!(
+            store.load_latest(),
+            Err(FileStoreError::CorruptSnapshot)
+        ));
     }
 
     #[test]
