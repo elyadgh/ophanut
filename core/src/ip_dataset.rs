@@ -49,8 +49,8 @@ pub struct OverlapReport {
 pub struct CidrDataset {
     pub metadata: DatasetMetadata,
     pub prefixes: Vec<IpCidr>,
-    /// Exact source bytes used for source_sha256: IPv4 bytes, one newline
-    /// separator, then IPv6 bytes. Empty for datasets parsed without refresh.
+    /// Canonical CIDR lines in input order, newline-separated without a
+    /// trailing newline. source_sha256 identifies this normalized payload.
     pub source_payload: Vec<u8>,
     pub duplicate_count: usize,
     pub overlap_report: OverlapReport,
@@ -113,6 +113,7 @@ impl CidrDataset {
         let mut source_sha256 = None;
         let mut seen_metadata = BTreeSet::new();
         let mut prefixes = Vec::new();
+        let mut source_lines = Vec::new();
         let mut unique = BTreeSet::new();
         let mut duplicate_count = 0usize;
         let mut prefix_line_count = 0usize;
@@ -163,6 +164,7 @@ impl CidrDataset {
                 .ok_or(DatasetParseError::InvalidPrefix { line: line_number })?;
 
             let canonical = format!("{}/{}", cidr.network(), cidr.prefix());
+            source_lines.push(canonical.clone());
             if !unique.insert(canonical) {
                 duplicate_count += 1;
             } else {
@@ -189,7 +191,7 @@ impl CidrDataset {
         Ok(Self {
             metadata,
             prefixes,
-            source_payload: Vec::new(),
+            source_payload: source_lines.join("\n").into_bytes(),
             duplicate_count,
             overlap_report,
         })
@@ -368,10 +370,7 @@ where
         }
     })?;
 
-    let mut source_payload = Vec::with_capacity(ipv4.body.len() + ipv6.body.len() + 1);
-    source_payload.extend_from_slice(&ipv4.body);
-    source_payload.push(b'\n');
-    source_payload.extend_from_slice(&ipv6.body);
+    let source_payload = format!("{ipv4_lines}\n{ipv6_lines}").into_bytes();
     if source_payload.len() > MAX_DATASET_BYTES {
         return Err(DatasetRefreshError::CombinedPayloadTooLarge);
     }
@@ -392,8 +391,7 @@ where
         ipv6_lines
     );
 
-    let mut candidate = CidrDataset::parse(&envelope).map_err(DatasetRefreshError::Parse)?;
-    candidate.source_payload = source_payload;
+    let candidate = CidrDataset::parse(&envelope).map_err(DatasetRefreshError::Parse)?;
     if candidate.overlap_report.overlapping_prefix_count > 0 {
         return Err(DatasetRefreshError::UnexpectedOverlaps(
             candidate.overlap_report,
@@ -952,9 +950,7 @@ mod tests {
         assert_eq!(dataset.prefixes.len(), 2);
         assert_eq!(dataset.metadata.source_ipv4_url, IPDENY_IPV4_URL);
         assert_eq!(dataset.metadata.source_ipv6_url, IPDENY_IPV6_URL);
-        let mut expected_payload = b"192.0.2.0/24\n".to_vec();
-        expected_payload.push(b'\n');
-        expected_payload.extend_from_slice(b"2001:db8::/32\n");
+        let expected_payload = b"192.0.2.0/24\n2001:db8::/32".to_vec();
         assert_eq!(dataset.source_payload, expected_payload);
         assert_eq!(
             source.requested_urls,
