@@ -373,8 +373,8 @@ where
         return Err(DatasetRefreshError::InvalidDigestOutput);
     }
 
-    let ipv4_text = ipv4_text.trim_end_matches(|character| character == '\r' || character == '\n');
-    let ipv6_text = ipv6_text.trim_matches(|character| character == '\r' || character == '\n');
+    let ipv4_text = ipv4_text.trim_end_matches(['\r', '\n']);
+    let ipv6_text = ipv6_text.trim_matches(['\r', '\n']);
     let envelope = format!(
         "{DATASET_HEADER}\n# version={}\n# country=IR\n# source_ipv4_url={}\n# source_ipv6_url={}\n# source_license=IPdeny zone data; preserve IPdeny-Copyrights.txt\n# retrieved_at={}\n# source_sha256={}\n{}\n{}\n",
         build.version,
