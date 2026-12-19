@@ -35,16 +35,17 @@ The core parser accepts UTF-8 text in this format:
 
 ~~~text
 OPHANUT-CIDR-DATASET v1
-# version=2026-12-19.1
+# version=20261219T130000Z-000002
 # country=IR
-# source_url=https://www.ipdeny.com/ipblocks/
-# source_license=IPdeny zone data; distribute Copyrights.txt intact
-# retrieved_at=2026-12-19T12:00:00Z
+# source_ipv4_url=https://www.ipdeny.com/ipblocks/data/countries/ir.zone
+# source_ipv6_url=https://www.ipdeny.com/ipv6/ipaddresses/blocks/ir.zone
+# source_license=IPdeny zone data; preserve IPdeny-Copyrights.txt
+# retrieved_at=2026-12-19T13:00:00Z
 # source_sha256=<64 hexadecimal characters>
 <one IPv4 or IPv6 CIDR per line>
 ~~~
 
-The IPv4 and IPv6 source files are fetched separately and combined into one envelope by the updater. source_sha256 identifies the combined source payload. The downloader must compute and verify this digest before handing the payload to the core parser; the core parser checks only the field's shape and does not implement cryptographic hashing.
+The IPv4 and IPv6 source files are fetched separately and combined into one envelope by the core refresh orchestrator through injected source and digest interfaces. The two exact source URLs are recorded separately. source_sha256 is computed over the normalized canonical CIDR lines in input order: IPv4 lines, one newline separator, then IPv6 lines, with no trailing newline. Duplicate lines are retained in this payload so the parser can report them. It is a content-identity/read-back integrity value, not an upstream signature or proof of origin: IPdeny does not provide a signed checksum in this workflow. The core checks the digest's representation; a platform adapter must provide a real, reviewed SHA-256 implementation and should verify the persisted bytes against the recorded digest when reading the dataset.
 
 The parser:
 - rejects unsupported schema versions, malformed metadata, invalid CIDRs, empty datasets, files over 8 MiB, and more than 100,000 prefix lines;
@@ -53,24 +54,25 @@ The parser:
 - reports overlapping prefixes with bounded examples;
 - does not silently remove overlapping-but-not-identical ranges.
 
-The parser is platform-neutral. It performs no network request and writes no files.
+The parser and refresh orchestrator are platform-neutral. The parser is pure; the orchestrator uses injected DatasetSource, Sha256Provider, and DatasetStore interfaces. It performs no concrete network request or file write. Platform adapters must implement TLS, exact-URL redirect rejection, connect/read deadlines, streaming response limits, a real SHA-256 provider, and atomic durable storage.
 
 ## Refresh and last-known-good contract
 
 A platform updater must:
 
-1. Fetch both source files over HTTPS with strict timeouts and response-size limits.
-2. Reject redirects outside the approved IPdeny HTTPS host.
-3. Verify response status, content type/format, and SHA-256 of the exact combined source payload.
-4. Construct the v1 envelope with a monotonic dataset version and UTC retrieval timestamp.
-5. Parse and validate the candidate fully before touching the active dataset.
-6. Apply a policy for duplicate/overlap reports. Unexpected overlaps should reject the candidate unless explicitly reviewed.
-7. Write candidate data to a new temporary file, flush it, and verify it can be read back.
-8. Atomically replace the active pointer/file only after all prior steps pass.
-9. Retain the previous last-known-good dataset if any fetch, validation, or persistence step fails.
-10. Never fall back to an empty or guessed list. If no valid dataset exists, routing must remain on the explicitly configured safe default (Proxy or Block), not Direct.
+1. Fetch both exact source URLs over HTTPS with strict timeouts and a 4 MiB per-file streaming cap.
+2. Reject any redirect that changes the requested URL; do not silently accept another country path on the same host.
+3. Require HTTP 200, text/plain content type, non-empty UTF-8 data, and only CIDRs from the expected address family.
+4. Normalize each source line to canonical CIDR notation, preserve duplicates, concatenate IPv4 lines then one newline then IPv6 lines (no trailing newline), and compute SHA-256 over that payload. Record it for identity and later read-back integrity checks. This does not authenticate IPdeny's response.
+5. Construct the v1 envelope with a lexicographically sortable monotonic dataset version (for example, 20261219T130000Z-000002) and UTC retrieval timestamp. Storage must reject version regressions.
+6. Parse and validate the candidate fully before touching the active dataset.
+7. Apply a policy for duplicate/overlap reports. Unexpected overlaps reject the candidate; duplicates are counted and surfaced.
+8. Write candidate data to a new temporary file, flush it, and verify it can be read back and matches the recorded digest.
+9. Atomically replace the active pointer/file only after all prior steps pass.
+10. Retain the previous last-known-good dataset if any fetch, validation, or persistence step fails.
+11. Never fall back to an empty or guessed list. If no valid dataset exists, routing must remain on the explicitly configured safe default (Proxy or Block), not Direct.
 
-DatasetStore::replace_atomically is the core boundary for this contract. A concrete filesystem/Android/Windows implementation and scheduled updater are not yet implemented.
+DatasetSource, Sha256Provider, and DatasetStore are the core boundaries for this contract. The refresh orchestrator is implemented, but a concrete HTTP client, real SHA-256 provider, filesystem/Android/Windows storage implementation, and scheduled updater are not yet implemented.
 
 ## Data freshness and limitations
 

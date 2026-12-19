@@ -10,10 +10,10 @@
 - Project type: independent VPN/networking client; not a fork.
 - Smart Router policy core merged to main in PR #6 (squash commit `049f75f85f25d003301718dea12555b443a301d7`).
 - Alpha A2 CIDR dataset parser/source foundation merged in PR #7 (squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`).
-- Current known state: Phase 1 — product requirements and networking-engine evaluation; Alpha A2 parser/source foundation is merged.
-- Latest verified main SHA: `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`.
-- Latest verified main CI: GitHub Actions run `50498844276`, completed successfully. Formatting, all 33 Rust tests, and Clippy all passed.
-- PR #6 is merged. PR #7 (Iranian CIDR dataset foundation) is merged via `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`; post-merge CI run `50498844276` passed. PR #5 architecture documentation remains a separate draft PR.
+- Current known state: Phase 1 — product requirements and networking-engine evaluation; Alpha A2 parser/source foundation is merged, with refresh orchestration proposed in PR #9.
+- Latest verified main SHA: `f61328c517a7d6c5b84faa432aa9b93dedb7f001` (docs-only status/handoff merge PR #8).
+- Latest verified main CI: GitHub Actions run `50499062148`, completed successfully. Formatting, all 33 Rust tests, and Clippy all passed.
+- PR #6 is merged. PR #7 (Iranian CIDR dataset foundation) is merged via `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`; post-merge CI run `50498844276` passed. PR #9 adds the refresh orchestrator; latest head CI run `50500396229` passed formatting, all 49 tests, and Clippy. It is pending merge. PR #5 architecture documentation remains a separate draft PR.
 - Product is **not a usable VPN client yet**. No tunnel or platform app exists.
 
 This snapshot is historical once main advances. Start every session by checking the actual latest main SHA, open PRs, and CI.
@@ -69,8 +69,9 @@ PR #6 passed formatting, all 18 Rust tests (including 11 Smart Router tests), an
 - This is not a system router. OS route installation, TUN integration, DNS enforcement, fail-closed protection, and app UI remain unimplemented.
 
 ### CIDR dataset foundation merged in PR #7
-- `core/src/ip_dataset.rs`: versioned v1 dataset envelope, metadata checks, IPv4/IPv6 CIDR parsing and canonicalization, duplicate counting, bounded overlap examples, size/line limits, and a `DatasetStore::replace_atomically` boundary.
+- `core/src/ip_dataset.rs`: versioned v1 dataset envelope, separate IPv4/IPv6 source metadata, parsing/canonicalization, duplicate and overlap reporting, size/line limits, `DatasetStore`, and (in PR #9) injected source/digest interfaces plus refresh orchestration.
 - `docs/data-sources/README.md` documents IPdeny IPv4/IPv6 sources, terms, attribution, redistribution notice, fair-use limits, and the updater contract; `IPdeny-Copyrights.txt` is preserved.
+- PR #9's refresh pipeline checks HTTP status, text/plain content type, exact requested final URL, per-file size, UTF-8, expected address family, digest output shape, and overlap policy before storage. The actual transport, SHA-256 implementation, and durable store are adapter responsibilities and are not yet present.
 - No live data is bundled. No downloader, SHA-256 implementation, scheduler, concrete durable storage, or actual OS routing exists yet.
 
 ## 4. What does NOT exist
@@ -113,7 +114,7 @@ No engine has been selected or integrated. The owner's non-commercial intent mea
 Follow `docs/NEXT_TASK.md`. In short:
 
 1. Inspect latest main, PRs, workflow runs, and repository tree.
-2. Finish Alpha A2: implement the bounded HTTPS updater, verify SHA-256 before parsing, validate the full live IPv4/IPv6 lists, implement concrete atomic storage, and test last-known-good retention. Then proceed to exact-version engine audits. Do not claim A2 complete from the parser alone.
+2. Finish Alpha A2: merge PR #9 after review, implement a concrete bounded HTTPS adapter, provide a real SHA-256 implementation and durable atomic store, validate the full live IPv4/IPv6 lists, and test last-known-good retention. Then proceed to exact-version engine audits. Do not claim A2 complete from orchestration alone.
 3. Check supported protocol/transport requirements against the owner's intended server profiles; record unknowns instead of guessing.
 4. Compare engine lifecycle interfaces, Android VpnService/TUN handoff, Windows TUN/route handling, process supervision, readiness, cancellation, cleanup, and packaging.
 5. Create/update an ADR with a justified engine recommendation. Do not bundle or copy engine source before the ADR and compliance review.

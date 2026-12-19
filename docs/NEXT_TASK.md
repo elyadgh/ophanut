@@ -4,7 +4,7 @@ This file is the actionable queue for the next AI/developer session. Update it w
 
 ## Objective
 
-Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The core parser and source documentation are merged in PR #7 (squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`); the next work is the HTTPS updater, digest verification, real-source validation, and concrete last-known-good persistence.
+Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The parser/source documentation are merged in PR #7; PR #9 proposes platform-neutral refresh orchestration. The remaining work is a concrete HTTP adapter, a real SHA-256 provider, durable atomic storage, and full-source validation.
 
 ## Current verified foundation
 
@@ -13,29 +13,31 @@ Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The c
 - The required upstream copyright notice is preserved in `docs/data-sources/IPdeny-Copyrights.txt`.
 - Core parser and atomic-store boundary are in main via PR #7, squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`.
 - Post-merge CI run `50498844276` passed formatting, 33 tests, and Clippy.
-- The parser validates the SHA-256 field format only; it does not compute or authenticate the digest.
-- No actual live dataset is bundled and no concrete storage adapter exists yet.
+- The parser validates the SHA-256 field format only. PR #9 proposes calculating a digest through an injected provider; it is not an upstream signature or source-authentication mechanism.
+- PR #9 adds source/digest/store ports and validates response metadata, exact requested URLs, address family, overlaps, and storage handoff; its head CI run `50500502574` passed formatting, 49 tests, and Clippy; review it before merge.
+- No actual live dataset is bundled, no concrete HTTP client or SHA-256 implementation exists, and no durable storage adapter exists yet.
 
 ## Work sequence
 
-1. Refresh latest main, open PRs, PR #7, and CI before editing.
-2. Implement an updater outside `ophanut-core`:
-   - HTTPS only; restrict redirects to the approved IPdeny host.
-   - strict connect/read deadlines and bounded response sizes;
-   - fetch IPv4 and IPv6 source files independently;
-   - deterministic byte composition and SHA-256 verification before parsing;
-   - UTC retrieval time, monotonic dataset version, and source attribution.
-3. Validate the full current source lists:
-   - parse every IPv4 and IPv6 prefix;
-   - record line/prefix counts, canonicalization changes, duplicates, and overlap report;
-   - fail refresh on unexpected overlaps or material count regressions unless reviewed.
-4. Implement platform-appropriate durable storage:
-   - write to a new temporary file;
-   - flush and read back;
-   - atomically swap active snapshot only after validation;
-   - preserve the last-known-good snapshot on every failure path.
-5. Add failure-injection tests for HTTP errors, timeout, oversized response, bad digest, malformed CIDR, unexpected overlaps, disk-full/write failure, and interrupted replacement.
-6. Update source metadata, project status, roadmap, and handoff; merge only after review and green CI.
+1. Refresh latest main, open PRs, PR #9, and CI before editing.
+2. Review and merge PR #9 only after its code review and CI pass.
+3. Implement a concrete HTTP adapter outside `ophanut-core`:
+   - HTTPS only; reject redirects that change either requested URL.
+   - Strict connect/read deadlines and streaming response caps (4 MiB per source file).
+   - Fetch IPv4 and IPv6 source files independently and enforce HTTP 200 plus text/plain.
+   - Compute SHA-256 over the exact IPv4 response bytes, one newline byte, then exact IPv6 response bytes. Store the digest for identity/read-back integrity; do not describe it as upstream authentication.
+   - Supply UTC retrieval time, a monotonic dataset version, and source attribution.
+4. Provide a reviewed SHA-256 implementation and concrete durable atomic storage:
+   - Write a candidate to a new temporary file.
+   - Flush and read it back; verify the stored bytes against the recorded digest.
+   - Atomically swap the active snapshot only after validation.
+   - Preserve the previous last-known-good snapshot on every failure path.
+5. Validate the full current source lists:
+   - Parse every IPv4 and IPv6 prefix.
+   - Record line/prefix counts, canonicalization changes, duplicates, and overlap report.
+   - Reject unexpected overlaps or material count regressions unless reviewed.
+6. Add failure-injection tests for HTTP errors, timeout, redirect/path change, oversized response, invalid content type/UTF-8, bad digest output, malformed CIDR, wrong family, unexpected overlaps, disk-full/write failure, and interrupted replacement.
+7. Update source metadata, project status, roadmap, and handoff; merge only after review and green CI.
 
 ## After A2
 
@@ -47,8 +49,8 @@ Resume the engine audit:
 
 ## Safety and scope boundaries
 
-- The core parser performs no network I/O or filesystem writes.
-- A syntactically valid SHA-256 string is not a verified digest.
+- The core parser is pure. The refresh orchestrator uses injected ports; it does not own a concrete HTTP client or filesystem implementation.
+- A syntactically valid SHA-256 string is not a verified digest; a computed digest is not an upstream signature.
 - IP allocation country is not guaranteed physical or operational geolocation.
 - Never replace a valid dataset with an empty, guessed, partially downloaded, or unverified dataset.
 - If no valid dataset exists, routing must use the explicit safe default (Proxy or Block), never silently Direct.
