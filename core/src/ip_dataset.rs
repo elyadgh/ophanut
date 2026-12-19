@@ -295,7 +295,7 @@ fn is_utc_timestamp(value: &str) -> bool {
         _ => return false,
     };
 
-    (1..=days_in_month).contains(&day) && hour <= 23 && minute <= 59 && second <= 59
+    year > 0 && (1..=days_in_month).contains(&day) && hour <= 23 && minute <= 59 && second <= 59
 }
 
 fn parse_canonical_cidr(value: &str) -> Result<Option<IpCidr>, CidrError> {
@@ -537,6 +537,54 @@ mod tests {
             CidrDataset::parse(&input),
             Err(DatasetParseError::EmptyDataset)
         );
+    }
+
+    #[test]
+    fn rejects_dataset_over_byte_limit() {
+        let input = format!("{}{}", VALID, " ".repeat(MAX_DATASET_BYTES));
+        assert_eq!(
+            CidrDataset::parse(&input),
+            Err(DatasetParseError::TooLarge)
+        );
+    }
+
+    #[test]
+    fn rejects_dataset_over_prefix_line_limit() {
+        let mut input = VALID.lines().take(7).collect::<Vec<_>>().join("\n");
+        input.push('\n');
+        for _ in 0..=MAX_PREFIX_LINES {
+            input.push_str("192.0.2.0/24\n");
+        }
+        assert_eq!(
+            CidrDataset::parse(&input),
+            Err(DatasetParseError::TooManyPrefixLines)
+        );
+    }
+
+    #[test]
+    fn refresh_preserves_last_known_good_when_atomic_store_fails() {
+        struct MemoryStore {
+            current: Option<CidrDataset>,
+            fail_writes: bool,
+        }
+        impl DatasetStore for MemoryStore {
+            type Error = ();
+            fn replace_atomically(&mut self, candidate: CidrDataset) -> Result<(), Self::Error> {
+                if self.fail_writes {
+                    return Err(());
+                }
+                self.current = Some(candidate);
+                Ok(())
+            }
+        }
+
+        let previous = CidrDataset::parse(VALID).unwrap();
+        let mut store = MemoryStore {
+            current: Some(previous.clone()),
+            fail_writes: true,
+        };
+        assert_eq!(refresh_dataset(&mut store, VALID), Err(RefreshError::Storage(())));
+        assert_eq!(store.current, Some(previous));
     }
 
     #[test]
