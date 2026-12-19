@@ -952,10 +952,10 @@ mod tests {
         assert_eq!(dataset.prefixes.len(), 2);
         assert_eq!(dataset.metadata.source_ipv4_url, IPDENY_IPV4_URL);
         assert_eq!(dataset.metadata.source_ipv6_url, IPDENY_IPV6_URL);
-        assert_eq!(
-            dataset.source_payload,
-            [b"192.0.2.0/24\n".as_slice(), b"\n", b"2001:db8::/32\n"].concat()
-        );
+        let mut expected_payload = b"192.0.2.0/24\n".to_vec();
+        expected_payload.push(b'\n');
+        expected_payload.extend_from_slice(b"2001:db8::/32\n");
+        assert_eq!(dataset.source_payload, expected_payload);
         assert_eq!(
             source.requested_urls,
             vec![IPDENY_IPV4_URL, IPDENY_IPV6_URL]
