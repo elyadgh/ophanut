@@ -15,11 +15,11 @@ More details available on our link back page.
 PROPRIETARY RIGHTS TO CONTENT
 IPDENY.COM website content, including but not limited to text,
 photographs, video, graphics, software, music, sound, or other
-material contained on IPDENY.COM is protected under applicable
-laws. Users may NOT reproduce, distribute, or create derivative
-works from this website content without express written
-authorization from IPDENY.COM.
-
+material contained on IPDENY.COM is protected under the laws of
+copyright, trademark, patent, unfair competition or other
+applicable laws. IPDENY.COM website users may NOT reproduce,
+distribute, or create derivative works from this Content without
+the express written authorization to do so by IPDENY.COM
 YOU MAY NOW RE-DISTRIBUTE OUR IP ZONE FILES. BUT YOU SHOULD KEEP
 THIS COPYRIGHT.TXT FILE INTACT AND DISTRIBUTE IT WITH YOUR
 ZONE FILES OR FILE ARCHIVES. WE ALSO WELCOME ANY LINKS BACK TO OUR
@@ -32,7 +32,7 @@ IF YOU OFFER WEB BASED IP TO COUNTRY SERVICE USING OUR IP COUNTRY
 BLOCK FILES A LINK BACK TO IPDENY.COM IS REQUIRED.
 Some parts of this software/IP database distribution are derived from
 the APNIC, LACNIC, ARIN, AFRINIC and RIPE IP databases. We have listed
-registry copyright details below.
+all copyright details below.
 
 APNIC conditions of use
 
@@ -68,7 +68,6 @@ advertising or similar activities is explicitly forbidden and may
 be prosecuted. The RIPE NCC requests to be notified of any such
 activities or suspicions thereof."
 LACNIC database copyright
-
 Copyright (c) Latin American and Caribbean IP address Regional
 Registry. All rights reserved.
 
