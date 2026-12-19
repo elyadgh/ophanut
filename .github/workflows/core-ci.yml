@@ -28,10 +28,18 @@ jobs:
           components: rustfmt, clippy
 
       - name: Check formatting
-        run: cargo fmt --manifest-path core/Cargo.toml -- --check
+        run: |
+          cargo fmt --manifest-path core/Cargo.toml -- --check
+          cargo fmt --manifest-path updater/Cargo.toml -- --check
 
-      - name: Run unit tests
+      - name: Run core unit tests
         run: cargo test --manifest-path core/Cargo.toml
 
-      - name: Run Clippy
+      - name: Run updater unit tests
+        run: cargo test --manifest-path updater/Cargo.toml
+
+      - name: Run core Clippy
         run: cargo clippy --manifest-path core/Cargo.toml --all-targets -- -D warnings
+
+      - name: Run updater Clippy
+        run: cargo clippy --manifest-path updater/Cargo.toml --all-targets -- -D warnings
