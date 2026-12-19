@@ -25,19 +25,19 @@ Smart Router squash merge: `049f75f85f25d003301718dea12555b443a301d7` (PR #6)
 - Basic connection-profile validation.
 - Latency and traffic-counter data structures.
 - Deterministic candidate ordering helper for Smart Connect.
-- Thirty-three Rust unit tests on the PR #7 head (including 11 Smart Router policy tests and 15 CIDR dataset tests).
+- Thirty-three Rust unit tests in main (including 11 Smart Router policy tests and 15 CIDR dataset tests).
 - GitHub Actions CI for formatting, Rust unit tests, and Clippy.
 - Architecture, development, security, release, and reference-audit documentation.
 - Preliminary Android/Windows engine comparison in `docs/ENGINE_EVALUATION.md`.
 - AI continuation documentation and repository-level AI contributor instructions.
 
-## In progress in PR #7 — CIDR dataset foundation
+## Implemented in main — CIDR dataset foundation
 
 - `core/src/ip_dataset.rs`: versioned v1 envelope parser, metadata validation, IPv4/IPv6 canonicalization, deduplication, overlap reporting, input-size/prefix-count limits, and an atomic-store interface.
 - `docs/data-sources/README.md`: IPdeny source URLs, source limitations, redistribution requirements, fair-use limits, and refresh contract.
 - `docs/data-sources/IPdeny-Copyrights.txt`: preserved upstream notice for future redistribution of IPdeny zone data.
-- PR #7 head `260c3a546dbd110f72d7a8b841e7adc22db3ee63`; CI run `50498639157` passed formatting, all 33 Rust tests, and Clippy with warnings denied.
-- The parser is not a downloader or persistent store. No full source dataset is bundled; SHA-256 computation/verification and concrete atomic persistence remain pending.
+- PR #7 merged via squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`; post-merge CI run `50498844276` passed formatting, all 33 Rust tests, and Clippy with warnings denied.
+- The parser is not a downloader or persistent store. No full source dataset is bundled; SHA-256 computation/verification, concrete atomic persistence, and scheduled refresh remain pending.
 
 ## Not implemented
 
@@ -61,9 +61,9 @@ Smart Router squash merge: `049f75f85f25d003301718dea12555b443a301d7` (PR #6)
 | Repository and architecture docs | Done | Current main tree inspected |
 | Reference architecture review | Partial | First-pass review only; not a full security audit |
 | Rust unit tests authored | Done | `core/src/lib.rs` and `core/src/ip_dataset.rs` |
-| Rust formatting | Passed | PR #6 run `50484105110`; PR #7 run `50498639157` |
-| Rust unit tests executed | Passed | PR #6: 18; PR #7: 33 passed in run `50498639157` |
-| Rust Clippy | Passed | PR #6 and PR #7 run `50498639157`; warnings denied |
+| Rust formatting | Passed | PR #6 run `50484105110`; PR #7 post-merge run `50498844276` |
+| Rust unit tests executed | Passed | PR #6: 18; main after PR #7: 33 passed in run `50498844276` |
+| Rust Clippy | Passed | PR #6 and PR #7 post-merge run `50498844276`; warnings denied |
 | Android build | Not started | Android module does not exist |
 | Windows build | Not started | Desktop module does not exist |
 | Engine/dependency audit | Partial | Preliminary comparison only; exact-version audit pending |
