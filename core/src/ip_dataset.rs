@@ -49,6 +49,9 @@ pub struct OverlapReport {
 pub struct CidrDataset {
     pub metadata: DatasetMetadata,
     pub prefixes: Vec<IpCidr>,
+    /// Exact source bytes used for source_sha256: IPv4 bytes, one newline
+    /// separator, then IPv6 bytes. Empty for datasets parsed without refresh.
+    pub source_payload: Vec<u8>,
     pub duplicate_count: usize,
     pub overlap_report: OverlapReport,
 }
@@ -186,6 +189,7 @@ impl CidrDataset {
         Ok(Self {
             metadata,
             prefixes,
+            source_payload: Vec::new(),
             duplicate_count,
             overlap_report,
         })
@@ -235,6 +239,10 @@ pub trait DatasetSource {
     /// Fetch one URL. Implementations must use HTTPS, apply connect/read
     /// timeouts, cap bytes while streaming (not after unbounded buffering),
     /// and reject redirects outside www.ipdeny.com.
+    /// Fetch one URL. Implementations must use HTTPS, apply connect/read
+    /// timeouts, cap bytes while streaming (not after unbounded buffering),
+    /// reject redirects outside www.ipdeny.com, and wait at least 500 ms
+    /// between successive IPdeny zone downloads.
     fn fetch(
         &mut self,
         url: &'static str,
@@ -347,13 +355,13 @@ where
             family: SourceFileKind::Ipv6,
         })?;
 
-    validate_zone_family(ipv4_text, SourceFileKind::Ipv4).map_err(|error| {
+    let ipv4_lines = validate_zone_family(ipv4_text, SourceFileKind::Ipv4).map_err(|error| {
         DatasetRefreshError::InvalidZoneFile {
             family: SourceFileKind::Ipv4,
             error,
         }
     })?;
-    validate_zone_family(ipv6_text, SourceFileKind::Ipv6).map_err(|error| {
+    let ipv6_lines = validate_zone_family(ipv6_text, SourceFileKind::Ipv6).map_err(|error| {
         DatasetRefreshError::InvalidZoneFile {
             family: SourceFileKind::Ipv6,
             error,
@@ -373,8 +381,6 @@ where
         return Err(DatasetRefreshError::InvalidDigestOutput);
     }
 
-    let ipv4_text = ipv4_text.trim_end_matches(['\r', '\n']);
-    let ipv6_text = ipv6_text.trim_matches(['\r', '\n']);
     let envelope = format!(
         "{DATASET_HEADER}\n# version={}\n# country=IR\n# source_ipv4_url={}\n# source_ipv6_url={}\n# source_license=IPdeny zone data; preserve IPdeny-Copyrights.txt\n# retrieved_at={}\n# source_sha256={}\n{}\n{}\n",
         build.version,
@@ -382,11 +388,12 @@ where
         IPDENY_IPV6_URL,
         build.retrieved_at,
         source_sha256,
-        ipv4_text,
-        ipv6_text
+        ipv4_lines,
+        ipv6_lines
     );
 
-    let candidate = CidrDataset::parse(&envelope).map_err(DatasetRefreshError::Parse)?;
+    let mut candidate = CidrDataset::parse(&envelope).map_err(DatasetRefreshError::Parse)?;
+    candidate.source_payload = source_payload;
     if candidate.overlap_report.overlapping_prefix_count > 0 {
         return Err(DatasetRefreshError::UnexpectedOverlaps(
             candidate.overlap_report,
@@ -399,8 +406,11 @@ where
     Ok(candidate)
 }
 
-fn validate_zone_family(text: &str, expected: SourceFileKind) -> Result<(), ZoneFileError> {
-    let mut prefix_count = 0usize;
+fn validate_zone_family(
+    text: &str,
+    expected: SourceFileKind,
+) -> Result<String, ZoneFileError> {
+    let mut prefixes = Vec::new();
     for (index, raw_line) in text.lines().enumerate() {
         let line = raw_line.trim();
         if line.is_empty() || line.starts_with('#') {
@@ -420,12 +430,12 @@ fn validate_zone_family(text: &str, expected: SourceFileKind) -> Result<(), Zone
         if !family_matches {
             return Err(ZoneFileError::WrongAddressFamily { line: line_number });
         }
-        prefix_count += 1;
+        prefixes.push(format!("{}/{}", cidr.network(), cidr.prefix()));
     }
-    if prefix_count == 0 {
+    if prefixes.is_empty() {
         return Err(ZoneFileError::Empty);
     }
-    Ok(())
+    Ok(prefixes.join("\n"))
 }
 
 fn validate_source_response(
@@ -942,6 +952,10 @@ mod tests {
         assert_eq!(dataset.prefixes.len(), 2);
         assert_eq!(dataset.metadata.source_ipv4_url, IPDENY_IPV4_URL);
         assert_eq!(dataset.metadata.source_ipv6_url, IPDENY_IPV6_URL);
+        assert_eq!(
+            dataset.source_payload,
+            [b"192.0.2.0/24\n".as_slice(), b"\n", b"2001:db8::/32\n"].concat()
+        );
         assert_eq!(
             source.requested_urls,
             vec![IPDENY_IPV4_URL, IPDENY_IPV6_URL]
