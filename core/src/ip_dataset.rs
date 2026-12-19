@@ -198,11 +198,13 @@ impl CidrDataset {
     }
 }
 
-/// Persistence boundary for a platform adapter. Implementations must write a
-/// candidate to a temporary location, flush/validate it, then atomically swap
-/// the active snapshot. On any error, the old last-known-good snapshot MUST
-/// remain readable. Never truncate the active dataset before the candidate is
-/// fully validated and durable.
+/// Persistence boundary for a platform adapter. Implementations must persist
+/// candidate.source_payload and its metadata, recompute/verify source_sha256
+/// on read-back, write to a temporary location, flush/validate, then atomically
+/// swap the active snapshot. Versions must be lexicographically sortable;
+/// implementations must reject a version regression (unless the exact same
+/// version+digest is an idempotent retry). On any error, the previous
+/// last-known-good snapshot MUST remain active and readable.
 pub trait DatasetStore {
     type Error;
 
