@@ -406,10 +406,7 @@ where
     Ok(candidate)
 }
 
-fn validate_zone_family(
-    text: &str,
-    expected: SourceFileKind,
-) -> Result<String, ZoneFileError> {
+fn validate_zone_family(text: &str, expected: SourceFileKind) -> Result<String, ZoneFileError> {
     let mut prefixes = Vec::new();
     for (index, raw_line) in text.lines().enumerate() {
         let line = raw_line.trim();
