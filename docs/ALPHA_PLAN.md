@@ -93,10 +93,10 @@ Merged into main via PR #6 (squash commit `049f75f85f25d003301718dea12555b443a30
 - IPv4/IPv6 CIDR matching and policy decisions
 - 11 Smart Router unit tests pass in CI
 
-A2 parser/source foundation merged into main via PR #7 (squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`):
+A2 parser/source foundation merged via PR #7 (squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`); refresh orchestration merged via PR #9 (squash commit `66773dfdc3afbab5b6c98ba3033edca94a767482`):
 - `core/src/ip_dataset.rs`: v1 envelope parser, metadata validation, canonicalization, deduplication, overlap report, and atomic-store port.
 - `docs/data-sources/README.md`: IPdeny source and update/redistribution contract.
 - `docs/data-sources/IPdeny-Copyrights.txt`: required source notice.
 - The full live IPdeny lists are not vendored yet; concrete transport, real SHA-256 implementation, platform storage, scheduled refresh, and full-source validation remain outstanding.
-- PR #9 proposes the orchestration layer and its failure-path tests; head CI run `50500502574` passed formatting, 49 Rust tests, and Clippy. Merge only after review.
+- Post-merge CI run `50500734469` passed formatting, all 49 Rust tests, and Clippy.
 - Post-merge Core CI run `50498844276` passed formatting, all 33 Rust tests, and Clippy.
