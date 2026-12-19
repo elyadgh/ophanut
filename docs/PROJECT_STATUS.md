@@ -44,7 +44,7 @@ CIDR dataset foundation squash merge: `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`
 
 - Adds injected `DatasetSource`, `Sha256Provider`, and `DatasetStore` boundaries plus `refresh_ipdeny_dataset`.
 - Orchestrates IPv4/IPv6 fetch, HTTP status/content-type/size checks, exact final-URL enforcement, UTF-8 and address-family validation, digest generation, dataset parsing, overlap rejection, and atomic-store handoff.
-- Adds failure-path tests for redirects, bad responses, oversized files, invalid UTF-8, wrong address family, overlaps, fetch failures, invalid digest output, and store failures.
+- Adds failure-path tests for redirects, bad responses, oversized files, invalid UTF-8, wrong address family, overlaps, fetch failures, invalid digest output, and store failures. PR #9 head CI run `50500243363` passed formatting, all 49 Rust tests, and Clippy with warnings denied.
 - This is still a platform-neutral orchestration layer. It does not provide an actual HTTP client, cryptographic implementation, durable store, scheduler, or live-data validation.
 
 ## Not implemented
