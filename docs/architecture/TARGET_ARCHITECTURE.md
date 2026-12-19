@@ -1,24 +1,22 @@
 # OPHANUT target architecture
 
-Status: proposed — review required before implementation.  
+Status: owner-approved direction; detailed engine choice remains gated by audit.  
 Date: 2026-12-19
 
 ## 1. Product objective
 
-Build an independently implemented Windows and Android networking client with Aethon-class user-visible capabilities, a cleaner/minimal interface, and measurable resource efficiency.
+Build an independently implemented Windows and Android networking client with Aethon-class user-visible capabilities, a cleaner/minimal interface, and better measured resource efficiency.
 
-The goal is behavioral capability parity where technically and legally feasible, not source-code, UI, branding, or implementation parity.
+The goal is behavior-level capability parity where technically and legally feasible, not source-code, UI, branding, or implementation parity.
 
-## 2. Architectural principles
+## 2. Owner-approved architecture decisions
 
-- One domain model and one connection-session contract across platforms.
-- Native platform adapters own OS-specific VPN and routing behavior.
-- Networking engines are replaceable adapters, not dependencies of the domain model.
-- No protocol implementation is written from scratch unless there is a compelling, reviewed reason.
-- Every advertised feature maps to a tested capability on that platform.
-- A single active session coordinator owns engine processes, tunnel handles, routes, DNS changes, and cancellation.
-- Event-driven UI updates; no aggressive polling.
-- Security, cleanup, and rollback are part of the feature contract, not later hardening.
+- Android UI: native Kotlin + Jetpack Compose.
+- Windows UI: Tauri v2 + a small TypeScript frontend.
+- Shared domain/application policy: existing Rust core, expanded behind stable typed APIs.
+- Engine strategy: compatibility-first evaluation of Aether Core and Xray. Neither engine is selected yet; do not assume both will ship.
+- Version 1 priority: balanced — reliable core connectivity and profile workflows, polished minimal UI, and measured resource efficiency before exhaustive feature parity.
+- JNI versus UniFFI remains an implementation spike decision, not an assumed commitment.
 
 ## 3. Proposed high-level structure
 
@@ -29,28 +27,28 @@ OPHANUT
 │   └── Windows platform adapter (Rust)
 ├── Android client
 │   ├── Native UI (Kotlin + Jetpack Compose)
-│   └── Android VPN adapter (Kotlin VpnService + JNI boundary)
+│   ├── Android VPN service (Kotlin VpnService)
+│   └── Narrow typed bridge to shared Rust core
 ├── Shared Rust core
-│   ├── Domain
+│   ├── Domain and capability model
 │   ├── Application use cases
 │   ├── Session coordinator
-│   ├── Smart Connect policy
 │   ├── Profile and subscription model
+│   ├── Smart Connect policy
 │   ├── Diagnostics/event model
 │   └── Engine/platform ports
 └── Adapters
-    ├── Aether-compatible engine adapter (candidate; not selected)
-    ├── Xray adapter (candidate)
-    ├── Other engine adapters only when justified
+    ├── Aether Core compatibility adapter (candidate; not selected)
+    ├── Xray adapter (candidate; not selected)
     ├── Windows TUN/route/DNS adapter
-    ├── Android VpnService adapter
+    ├── Android VpnService/TUN adapter
     ├── Secure storage adapters
     └── Update/provenance verifier
 ```
 
-The existing Rust core remains the shared domain/application foundation. Android should not embed a web UI solely to force visual code sharing; a native Compose UI avoids shipping a second browser runtime and gives Android lifecycle control. Windows can retain Tauri, but its frontend must remain small and communicate through a narrow typed command/event API.
+The existing Rust core remains the shared domain/application foundation. Android should not embed a web UI solely to force visual code sharing. Windows can retain Tauri, but its frontend must remain small and communicate through a narrow typed command/event API.
 
-The exact Rust-to-Kotlin boundary (JNI or UniFFI) is a prototype decision. Do not introduce FFI complexity until the shared API is stable.
+The engine strategy is compatibility-first, not multi-engine-by-default. Select the smallest engine set that passes the agreed capability, platform, security, provenance, and license gates. A second engine is justified only by a documented requirement gap.
 
 ## 4. Layer responsibilities
 
@@ -59,31 +57,37 @@ The exact Rust-to-Kotlin boundary (JNI or UniFFI) is a prototype decision. Do no
 - Submit user intent through typed commands.
 - Subscribe to bounded events for state, progress, and diagnostics.
 - Never spawn engines, edit routes, or access VPN descriptors directly.
+- Keep primary connection action, profile, and connection status immediately accessible.
+- Support Persian RTL and English LTR from the initial component system.
 
 ### Application
 - Use cases: connect, disconnect, reconnect, import/export profile, refresh subscription, run diagnostics, update check.
-- Validate capability before starting.
+- Validate profile and platform/engine capability before starting.
 - Create one session ID and cancellation scope per attempt.
 - Enforce deadlines, retry limits, and serialized session ownership.
+- Expose structured, redacted errors rather than raw engine output.
 
 ### Domain
 - Pure deterministic rules: profile validation, connection states, protocol capabilities, Smart Connect scoring, fallback policy, and error classification.
 - No OS APIs, UI frameworks, filesystem I/O, engine SDKs, or network sockets.
+- Treat protocol/transport combinations as capability tuples; enum presence is not proof of implementation.
 
 ### Engine ports and adapters
-Define a narrow contract such as:
+
+Define a narrow contract:
 - validate configuration;
 - prepare/start;
 - report readiness and structured events;
 - stop/cancel;
 - collect bounded diagnostics;
-- report version and capabilities.
+- report exact version, provenance, and capabilities.
 
-The selected engine may be a native library on Android or a child process on Windows. The abstraction must not force both platforms into the same process model.
+The selected engine may be a native library on Android or a child process on Windows. The abstraction must not force both platforms into the same process model. Pin exact versions and verify artifact integrity before execution.
 
 ### Platform adapters
 - Windows: TUN lifecycle, route/DNS snapshot and rollback, process supervision, narrow elevation, crash recovery.
 - Android: VPN consent, VpnService lifecycle, foreground notification, file-descriptor ownership, per-app routing, network callbacks, and service restart behavior.
+- Platform adapters own OS resources; the shared core owns product policy and session intent.
 
 ### Infrastructure
 - Versioned profile persistence and migrations.
@@ -118,16 +122,16 @@ Stop is idempotent. A new session cannot start until the previous session reache
 
 ## 6. Smart Connect
 
-Smart Connect is an application policy over declared engine/protocol capabilities.
+Smart Connect is a later Version 1 milestone after a stable manual connection path exists.
 
-- Build a candidate set from the selected profile and platform capabilities.
+- Build candidates from the selected profile and platform/engine capability matrix.
 - Reject unsupported or invalid candidates before probing.
 - Use bounded concurrency (initial proposal: at most 3 probes concurrently; tune from measurements).
 - Apply per-probe deadlines, global scan deadline, cancellation, and backoff.
 - Cache results with expiry and invalidate relevant entries on network change.
 - Score candidates using measured latency, success/failure history, and configured user preference; keep scoring deterministic and testable.
 - Start only the winner by default. Do not launch multiple full VPN engines just to compare them.
-- Make fallback explicit in UI and diagnostics, including the actual topology selected.
+- Make fallback explicit in UI and diagnostics, including actual topology selected.
 
 ## 7. Capability model
 
@@ -157,6 +161,7 @@ UI controls derive from this matrix. A protocol name in an enum is not proof of 
 - Connection state and action remain immediately accessible.
 - VPN consent and foreground-service status are explained clearly.
 - Respect system back/navigation, battery restrictions, and accessibility.
+- Use lifecycle-aware state collection; avoid polling and unnecessary background work.
 
 ### Shared design system
 - Minimal typography, restrained color, clear state contrast, consistent spacing, accessible touch targets.
@@ -194,17 +199,17 @@ docs/
 
 This is a target layout, not a request to move existing files immediately. Introduce folders incrementally when real implementations are ready.
 
-## 10. Delivery sequence
+## 10. Balanced delivery sequence
 
-1. Confirm required Aethon behaviors and platform support matrix.
-2. Audit Aether Core, Xray, and alternatives at exact immutable versions.
-3. Define engine and platform port contracts in Rust.
-4. Prototype one end-to-end connection on one platform, including cleanup and rollback.
-5. Add profile persistence and subscription refresh.
-6. Add the second platform.
-7. Implement Smart Connect, split tunneling, diagnostics, and updates.
-8. Build the final UI and performance tune from measured profiles.
-9. Run real device/OS validation and release security review.
+1. Lock product capability matrix and platform support baseline.
+2. Complete exact-version compatibility, license, security, provenance, and lifecycle audits for Aether Core and Xray; compare alternatives only where needed.
+3. Define typed engine/platform ports and profile compatibility rules in Rust.
+4. Prototype the narrow Rust/Kotlin bridge and one end-to-end engine lifecycle on one platform.
+5. Build the first native Android and Tauri Windows shells around the proven contracts; stage platform work according to available test hardware.
+6. Add robust profile persistence/import and subscription handling.
+7. Bring the second platform to the same verified connection baseline.
+8. Add Smart Connect, diagnostics/history, reconnect, and split tunneling in capability-gated increments.
+9. Complete update security, performance profiling, accessibility/localization, and real-device/OS release validation.
 
 ## 11. Non-goals
 
@@ -213,3 +218,4 @@ This is a target layout, not a request to move existing files immediately. Intro
 - Running multiple engines continuously in the background.
 - Building a backend/server account system unless a concrete product requirement appears.
 - Collecting analytics by default.
+- Shipping an engine before exact-version review and a working lifecycle prototype.
