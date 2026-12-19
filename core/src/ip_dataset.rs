@@ -524,9 +524,10 @@ fn is_valid_dataset_version(value: &str) -> bool {
         || bytes[8] != b'T'
         || bytes[15] != b'Z'
         || bytes[16] != b'-'
-        || !bytes.iter().enumerate().all(|(index, byte)| {
-            matches!(index, 8 | 15 | 16) || byte.is_ascii_digit()
-        })
+        || !bytes
+            .iter()
+            .enumerate()
+            .all(|(index, byte)| matches!(index, 8 | 15 | 16) || byte.is_ascii_digit())
     {
         return false;
     }
