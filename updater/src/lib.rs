@@ -38,7 +38,11 @@ pub enum HttpSourceError {
 
 impl HttpSourceError {
     fn from_response_read(error: io::Error) -> Self {
-        Self::Read(error)
+        if error.kind() == io::ErrorKind::InvalidData {
+            Self::BodyTooLarge
+        } else {
+            Self::Read(error)
+        }
     }
 }
 
@@ -485,7 +489,7 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let mut store = FileDatasetStore::new(directory.path());
         let first = candidate("20261219T130000Z-000002", "192.0.2.0/24\n2001:db8::/32");
-        let older = candidate("20261219T130000Z-000001", "192.0.3.0/24\n2001:db8:1::/32");
+        let older = candidate("20261219T130000Z-000001", "192.0.3.0/24\n2001:db9::/32");
         store.replace_atomically(first.clone()).unwrap();
         assert!(matches!(
             store.replace_atomically(older),
@@ -527,7 +531,7 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let mut store = FileDatasetStore::new(directory.path());
         let first = candidate("20261219T130000Z-000001", "192.0.2.0/24\n2001:db8::/32");
-        let second = candidate("20261219T130000Z-000002", "192.0.3.0/24\n2001:db8:1::/32");
+        let second = candidate("20261219T130000Z-000002", "192.0.3.0/24\n2001:db9::/32");
         store.replace_atomically(first.clone()).unwrap();
         store.replace_atomically(second).unwrap();
 
