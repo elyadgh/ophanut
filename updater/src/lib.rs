@@ -503,7 +503,7 @@ mod tests {
         let mut store = FileDatasetStore::new(directory.path());
         let overlapping = candidate(
             "20261219T130000Z-000001",
-            "192.0.2.0/24\\n192.0.2.0/25\\n2001:db8::/32",
+            "192.0.2.0/24\n192.0.2.0/25\n2001:db8::/32",
         );
         assert!(matches!(
             store.replace_atomically(overlapping),
