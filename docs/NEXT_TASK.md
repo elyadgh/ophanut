@@ -4,15 +4,15 @@ This file is the actionable queue for the next AI/developer session. Update it w
 
 ## Objective
 
-Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The core parser is proposed in PR #7; the next work is the HTTPS updater, digest verification, real-source validation, and concrete last-known-good persistence.
+Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The core parser and source documentation are merged in PR #7 (squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`); the next work is the HTTPS updater, digest verification, real-source validation, and concrete last-known-good persistence.
 
 ## Current verified foundation
 
 - Source: IPdeny IPv4 and IPv6 Iran zone files.
 - Source and redistribution terms are documented in `docs/data-sources/README.md`.
 - The required upstream copyright notice is preserved in `docs/data-sources/IPdeny-Copyrights.txt`.
-- Core parser and atomic-store boundary are in PR #7, head `260c3a546dbd110f72d7a8b841e7adc22db3ee63`.
-- PR #7 CI run `50498639157` passed formatting, 33 tests, and Clippy.
+- Core parser and atomic-store boundary are in main via PR #7, squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`.
+- Post-merge CI run `50498844276` passed formatting, 33 tests, and Clippy.
 - The parser validates the SHA-256 field format only; it does not compute or authenticate the digest.
 - No actual live dataset is bundled and no concrete storage adapter exists yet.
 
