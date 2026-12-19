@@ -246,8 +246,8 @@ pub trait DatasetSource {
     /// and reject redirects outside www.ipdeny.com.
     /// Fetch one URL. Implementations must use HTTPS, apply connect/read
     /// timeouts, cap bytes while streaming (not after unbounded buffering),
-    /// reject redirects outside www.ipdeny.com, and wait at least 500 ms
-    /// between successive IPdeny zone downloads.
+    /// reject any redirect that changes the requested URL, and wait at least
+    /// 500 ms between successive IPdeny zone downloads.
     fn fetch(
         &mut self,
         url: &'static str,
