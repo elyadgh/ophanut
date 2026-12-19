@@ -64,6 +64,7 @@ pub enum DatasetParseError {
     UnsupportedMetadataKey(String),
     DuplicateMetadataKey(String),
     MissingMetadata(&'static str),
+    InvalidVersion,
     InvalidCountryCode,
     InvalidSourceUrl,
     InvalidTimestamp,
@@ -314,13 +315,7 @@ where
     H: Sha256Provider,
     T: DatasetStore,
 {
-    if build.version.is_empty()
-        || !build
-            .version
-            .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b'_'))
-        || !is_utc_timestamp(&build.retrieved_at)
-    {
+    if !is_valid_dataset_version(&build.version) || !is_utc_timestamp(&build.retrieved_at) {
         return Err(DatasetRefreshError::InvalidBuildMetadata);
     }
 
@@ -495,6 +490,10 @@ fn required(value: Option<String>, key: &'static str) -> Result<String, DatasetP
 }
 
 fn validate_metadata(metadata: &DatasetMetadata) -> Result<(), DatasetParseError> {
+    if !is_valid_dataset_version(&metadata.version) {
+        return Err(DatasetParseError::InvalidVersion);
+    }
+
     if metadata.country_code != "IR" {
         return Err(DatasetParseError::InvalidCountryCode);
     }
@@ -517,6 +516,31 @@ fn validate_metadata(metadata: &DatasetMetadata) -> Result<(), DatasetParseError
     }
 
     Ok(())
+}
+
+fn is_valid_dataset_version(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    if bytes.len() != 23
+        || bytes[8] != b'T'
+        || bytes[15] != b'Z'
+        || bytes[16] != b'-'
+        || !bytes.iter().enumerate().all(|(index, byte)| {
+            matches!(index, 8 | 15 | 16) || byte.is_ascii_digit()
+        })
+    {
+        return false;
+    }
+
+    let timestamp = format!(
+        "{}-{}-{}T{}:{}:{}Z",
+        &value[0..4],
+        &value[4..6],
+        &value[6..8],
+        &value[9..11],
+        &value[11..13],
+        &value[13..15]
+    );
+    is_utc_timestamp(&timestamp)
 }
 
 fn is_utc_timestamp(value: &str) -> bool {
@@ -786,6 +810,15 @@ mod tests {
         assert_eq!(dataset.prefixes[0].network().to_string(), "192.0.2.0");
         assert_eq!(dataset.prefixes[1].network().to_string(), "2001:db8:1::");
         assert_eq!(dataset.metadata.country_code, "IR");
+    }
+
+    #[test]
+    fn rejects_non_sortable_dataset_version() {
+        let input = VALID.replace("20261219T120000Z-000001", "2026-12-19.1");
+        assert_eq!(
+            CidrDataset::parse(&input),
+            Err(DatasetParseError::InvalidVersion)
+        );
     }
 
     #[test]
