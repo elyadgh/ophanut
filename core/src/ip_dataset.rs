@@ -11,6 +11,9 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 pub const DATASET_HEADER: &str = "OPHANUT-CIDR-DATASET v1";
 pub const MAX_DATASET_BYTES: usize = 8 * 1024 * 1024;
+pub const MAX_SOURCE_FILE_BYTES: usize = 4 * 1024 * 1024;
+pub const IPDENY_IPV4_URL: &str = "https://www.ipdeny.com/ipblocks/data/countries/ir.zone";
+pub const IPDENY_IPV6_URL: &str = "https://www.ipdeny.com/ipv6/ipaddresses/blocks/ir.zone";
 pub const MAX_PREFIX_LINES: usize = 100_000;
 pub const MAX_OVERLAP_EXAMPLES: usize = 32;
 
@@ -18,7 +21,8 @@ pub const MAX_OVERLAP_EXAMPLES: usize = 32;
 pub struct DatasetMetadata {
     pub version: String,
     pub country_code: String,
-    pub source_url: String,
+    pub source_ipv4_url: String,
+    pub source_ipv6_url: String,
     pub source_license: String,
     pub retrieved_at: String,
     /// SHA-256 of the normalized source payload, verified by the downloader
@@ -99,7 +103,8 @@ impl CidrDataset {
 
         let mut version = None;
         let mut country_code = None;
-        let mut source_url = None;
+        let mut source_ipv4_url = None;
+        let mut source_ipv6_url = None;
         let mut source_license = None;
         let mut retrieved_at = None;
         let mut source_sha256 = None;
@@ -127,7 +132,8 @@ impl CidrDataset {
                     match key {
                         "version" => version = Some(value),
                         "country" => country_code = Some(value),
-                        "source_url" => source_url = Some(value),
+                        "source_ipv4_url" => source_ipv4_url = Some(value),
+                        "source_ipv6_url" => source_ipv6_url = Some(value),
                         "source_license" => source_license = Some(value),
                         "retrieved_at" => retrieved_at = Some(value),
                         "source_sha256" => source_sha256 = Some(value),
@@ -168,7 +174,8 @@ impl CidrDataset {
         let metadata = DatasetMetadata {
             version: required(version, "version")?,
             country_code: required(country_code, "country")?,
-            source_url: required(source_url, "source_url")?,
+            source_ipv4_url: required(source_ipv4_url, "source_ipv4_url")?,
+            source_ipv6_url: required(source_ipv6_url, "source_ipv6_url")?,
             source_license: required(source_license, "source_license")?,
             retrieved_at: required(retrieved_at, "retrieved_at")?,
             source_sha256: required(source_sha256, "source_sha256")?,
@@ -194,6 +201,215 @@ pub trait DatasetStore {
     type Error;
 
     fn replace_atomically(&mut self, candidate: CidrDataset) -> Result<(), Self::Error>;
+}
+
+
+/// A successful HTTP response returned by a platform-specific source adapter.
+/// The adapter must enforce TLS, deadlines, response streaming limits, and
+/// redirect restrictions before returning this value.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DatasetSourceResponse {
+    pub final_url: String,
+    pub status_code: u16,
+    pub content_type: String,
+    pub body: Vec<u8>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SourceFileKind {
+    Ipv4,
+    Ipv6,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SourceResponseError {
+    UnexpectedStatus(u16),
+    InvalidFinalUrl,
+    InvalidContentType,
+    EmptyBody,
+    TooLarge,
+}
+
+pub trait DatasetSource {
+    type Error;
+
+    /// Fetch one URL. Implementations must use HTTPS, apply connect/read
+    /// timeouts, cap bytes while streaming (not after unbounded buffering),
+    /// and reject redirects outside www.ipdeny.com.
+    fn fetch(
+        &mut self,
+        url: &'static str,
+        max_bytes: usize,
+    ) -> Result<DatasetSourceResponse, Self::Error>;
+}
+
+/// Platform adapters provide a reviewed SHA-256 implementation. The core
+/// orchestrator records the digest of the exact combined source bytes; this
+/// is an integrity identifier, not a signature or proof of upstream origin.
+pub trait Sha256Provider {
+    fn sha256_hex(&self, payload: &[u8]) -> String;
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DatasetBuildMetadata {
+    pub version: String,
+    pub retrieved_at: String,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum DatasetRefreshError<FetchError, StoreError> {
+    Fetch {
+        family: SourceFileKind,
+        error: FetchError,
+    },
+    InvalidResponse {
+        family: SourceFileKind,
+        error: SourceResponseError,
+    },
+    InvalidUtf8 {
+        family: SourceFileKind,
+    },
+    InvalidBuildMetadata,
+    CombinedPayloadTooLarge,
+    InvalidDigestOutput,
+    Parse(DatasetParseError),
+    UnexpectedOverlaps(OverlapReport),
+    Storage(StoreError),
+}
+
+/// Fetch both IPdeny zone files, build and validate one versioned candidate,
+/// reject unexpected overlaps, and only then ask the store to atomically
+/// replace the active snapshot. The core performs no network or file I/O.
+pub fn refresh_ipdeny_dataset<S, H, T>(
+    source: &mut S,
+    hasher: &H,
+    store: &mut T,
+    build: DatasetBuildMetadata,
+) -> Result<CidrDataset, DatasetRefreshError<S::Error, T::Error>>
+where
+    S: DatasetSource,
+    H: Sha256Provider,
+    T: DatasetStore,
+{
+    if build.version.is_empty()
+        || !build.version.bytes().all(|byte| {
+            byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b'_')
+        })
+        || !is_utc_timestamp(&build.retrieved_at)
+    {
+        return Err(DatasetRefreshError::InvalidBuildMetadata);
+    }
+
+    let ipv4 = source
+        .fetch(IPDENY_IPV4_URL, MAX_SOURCE_FILE_BYTES)
+        .map_err(|error| DatasetRefreshError::Fetch {
+            family: SourceFileKind::Ipv4,
+            error,
+        })?;
+    validate_source_response(&ipv4, IPDENY_IPV4_URL, MAX_SOURCE_FILE_BYTES).map_err(
+        |error| DatasetRefreshError::InvalidResponse {
+            family: SourceFileKind::Ipv4,
+            error,
+        },
+    )?;
+
+    let ipv6 = source
+        .fetch(IPDENY_IPV6_URL, MAX_SOURCE_FILE_BYTES)
+        .map_err(|error| DatasetRefreshError::Fetch {
+            family: SourceFileKind::Ipv6,
+            error,
+        })?;
+    validate_source_response(&ipv6, IPDENY_IPV6_URL, MAX_SOURCE_FILE_BYTES).map_err(
+        |error| DatasetRefreshError::InvalidResponse {
+            family: SourceFileKind::Ipv6,
+            error,
+        },
+    )?;
+
+    let ipv4_text = std::str::from_utf8(&ipv4.body).map_err(|_| {
+        DatasetRefreshError::InvalidUtf8 {
+            family: SourceFileKind::Ipv4,
+        }
+    })?;
+    let ipv6_text = std::str::from_utf8(&ipv6.body).map_err(|_| {
+        DatasetRefreshError::InvalidUtf8 {
+            family: SourceFileKind::Ipv6,
+        }
+    })?;
+
+    let mut source_payload = Vec::with_capacity(ipv4.body.len() + ipv6.body.len() + 1);
+    source_payload.extend_from_slice(&ipv4.body);
+    source_payload.push(b'\n');
+    source_payload.extend_from_slice(&ipv6.body);
+    if source_payload.len() > MAX_DATASET_BYTES {
+        return Err(DatasetRefreshError::CombinedPayloadTooLarge);
+    }
+
+    let source_sha256 = hasher.sha256_hex(&source_payload);
+    if !is_sha256_hex(&source_sha256) {
+        return Err(DatasetRefreshError::InvalidDigestOutput);
+    }
+
+    let ipv4_text = ipv4_text.trim_end_matches(|character| character == '\r' || character == '\n');
+    let ipv6_text = ipv6_text.trim_matches(|character| character == '\r' || character == '\n');
+    let envelope = format!(
+        "{DATASET_HEADER}\n# version={}\n# country=IR\n# source_ipv4_url={}\n# source_ipv6_url={}\n# source_license=IPdeny zone data; preserve IPdeny-Copyrights.txt\n# retrieved_at={}\n# source_sha256={}\n{}\n{}\n",
+        build.version,
+        IPDENY_IPV4_URL,
+        IPDENY_IPV6_URL,
+        build.retrieved_at,
+        source_sha256,
+        ipv4_text,
+        ipv6_text
+    );
+
+    let candidate =
+        CidrDataset::parse(&envelope).map_err(DatasetRefreshError::Parse)?;
+    if candidate.overlap_report.overlapping_prefix_count > 0 {
+        return Err(DatasetRefreshError::UnexpectedOverlaps(
+            candidate.overlap_report,
+        ));
+    }
+
+    store
+        .replace_atomically(candidate.clone())
+        .map_err(DatasetRefreshError::Storage)?;
+    Ok(candidate)
+}
+
+fn validate_source_response(
+    response: &DatasetSourceResponse,
+    requested_url: &str,
+    max_bytes: usize,
+) -> Result<(), SourceResponseError> {
+    if response.status_code != 200 {
+        return Err(SourceResponseError::UnexpectedStatus(response.status_code));
+    }
+    if !response.final_url.starts_with("https://www.ipdeny.com/")
+        || !requested_url.starts_with("https://www.ipdeny.com/")
+    {
+        return Err(SourceResponseError::InvalidFinalUrl);
+    }
+    let media_type = response
+        .content_type
+        .split(';')
+        .next()
+        .unwrap_or_default()
+        .trim();
+    if !media_type.eq_ignore_ascii_case("text/plain") {
+        return Err(SourceResponseError::InvalidContentType);
+    }
+    if response.body.is_empty() {
+        return Err(SourceResponseError::EmptyBody);
+    }
+    if response.body.len() > max_bytes {
+        return Err(SourceResponseError::TooLarge);
+    }
+    Ok(())
+}
+
+fn is_sha256_hex(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
 /// Parse first, then request one atomic store operation. Parse or storage
@@ -231,7 +447,9 @@ fn validate_metadata(metadata: &DatasetMetadata) -> Result<(), DatasetParseError
         return Err(DatasetParseError::InvalidCountryCode);
     }
 
-    if !metadata.source_url.starts_with("https://www.ipdeny.com/") {
+    if !metadata.source_ipv4_url.starts_with("https://www.ipdeny.com/")
+        || !metadata.source_ipv6_url.starts_with("https://www.ipdeny.com/")
+    {
         return Err(DatasetParseError::InvalidSourceUrl);
     }
 
@@ -420,7 +638,8 @@ mod tests {
     const VALID: &str = "OPHANUT-CIDR-DATASET v1
 # version=2026-12-19.1
 # country=IR
-# source_url=https://www.ipdeny.com/ipblocks/data/countries/ir.zone
+# source_ipv4_url=https://www.ipdeny.com/ipblocks/data/countries/ir.zone
+# source_ipv6_url=https://www.ipdeny.com/ipv6/ipaddresses/blocks/ir.zone
 # source_license=IPdeny zone data; preserve Copyrights.txt
 # retrieved_at=2026-12-19T12:00:00Z
 # source_sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
