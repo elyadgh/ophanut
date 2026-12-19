@@ -24,6 +24,7 @@ Status: product architecture choices approved on 2026-12-19. Engine selection re
 - [x] Confirm balanced Version 1 priority.
 - [x] Record architecture direction in ADR 0003.
 - [x] Define target architecture and next task.
+- [x] Record fixed-egress chaining and fail-closed leak-protection requirement in ADR 0004.
 - [ ] Confirm supported Windows versions and Android API/ABI matrix.
 - [ ] Confirm required protocols and transports from real intended profiles.
 - [ ] Complete exact-version Aether Core and Xray source/dependency/license/security/provenance review.
@@ -31,19 +32,21 @@ Status: product architecture choices approved on 2026-12-19. Engine selection re
 - [ ] Compare alternatives only where a mandatory capability or platform gap is evidenced.
 - [ ] Record engine recommendation in a separate engine-selection ADR.
 - [ ] Define profile compatibility and migration policy.
+- [ ] Validate whether shortlisted engines can implement ordered upstream-to-final-VLESS chaining and upstream-socket routing.
 
-Exit criteria: engine decision backed by immutable version evidence, license review, platform capability matrix, and documented risks.
+Exit criteria: engine decision backed by immutable version evidence, license review, platform capability matrix, chain topology support, and documented risks.
 
 ## Phase 2 — shared contracts and first vertical slice
 
 - [ ] Define typed engine and platform ports in Rust.
-- [ ] Define versioned profile/capability schema.
+- [ ] Define versioned profile/capability schema, including ordered egress hops and final exit policy.
 - [ ] Prototype Rust/Kotlin bridge (JNI vs UniFFI) and measure complexity, size, and overhead.
 - [ ] Prototype one platform's engine start/readiness/stop/cancel lifecycle.
-- [ ] Verify route/DNS transaction and rollback under failure.
-- [ ] Add lifecycle, cancellation, and cleanup tests.
+- [ ] Prototype first-hop → final VLESS routing and prove the final session's upstream socket traverses the first hop.
+- [ ] Verify route/DNS transaction, IPv4/IPv6 handling, kill-switch/firewall policy, and rollback under failure.
+- [ ] Add lifecycle, cancellation, leak/fail-closed, and cleanup tests.
 
-Exit criteria: a repeatable vertical slice proves a real tunnel and deterministic cleanup on one platform. No UI may claim Connected before readiness and reachability verification.
+Exit criteria: a repeatable real chained tunnel proves the intended final egress and deterministic fail-closed cleanup on one platform. No UI may claim Connected before full-chain readiness and reachability verification.
 
 ## Phase 3 — balanced client shells and profile workflows
 
@@ -59,35 +62,37 @@ Windows:
 
 Shared:
 - [ ] Profile creation, import/export, validation, secure persistence, and migration.
+- [ ] Ordered chain profiles, final-egress selection, and explicit chain status.
 - [ ] Basic settings, redacted diagnostics, connection state, and traffic counters.
 - [ ] Android/Windows build and packaging pipelines.
 
-Exit criteria: both clients build; supported profiles can be managed; the first verified connection path works without leaks or stale routes.
+Exit criteria: both clients build; supported profiles can be managed; the first verified connection path works without direct-path leaks or stale routes.
 
 ## Phase 4 — second platform parity and reliability
 
-- [ ] Bring the second platform to the same tested engine lifecycle.
+- [ ] Bring the second platform to the same tested engine lifecycle and chained egress behavior.
 - [ ] Cross-platform profile compatibility tests.
-- [ ] Reconnect/backoff and failure recovery.
+- [ ] Reconnect/backoff and failure recovery, fail-closed during incomplete chain.
 - [ ] Network-change, sleep/resume, DNS, IPv4/IPv6, and UDP test matrix.
 - [ ] Document platform-specific capability gaps.
 
-Exit criteria: core connection workflow is integration-tested on both platforms with documented differences.
+Exit criteria: core and chain workflows are integration-tested on both platforms with documented differences.
 
 ## Phase 5 — advanced user-facing capabilities
 
 - [ ] Smart Connect probes, ranking, timeouts, cancellation, and cache invalidation.
 - [ ] Latency/reachability diagnostics and session history.
 - [ ] Split tunneling only where platform support and leak tests pass.
-- [ ] Capability-driven protocol/transport selection.
+- [ ] Capability-driven protocol/transport and egress-chain selection.
+- [ ] External egress-IP verification with timestamp and honest static-IP status.
 - [ ] Persian RTL, English LTR, accessibility, and localization QA.
 
 Exit criteria: each advertised feature has platform-specific integration evidence.
 
 ## Phase 6 — performance and release hardening
 
-- [ ] Establish repeatable idle, connected, reconnect, and UI interaction baselines.
-- [ ] Profile app/UI, shared core, engine, and OS networking separately.
+- [ ] Establish repeatable idle, connected, reconnect, chained-connected, and UI interaction baselines.
+- [ ] Profile app/UI, shared core, each engine/hop, and OS networking separately.
 - [ ] Optimize measured bottlenecks; avoid background polling and unbounded logs.
 - [ ] OPHANUT-owned signed update metadata and artifact digest verification.
 - [ ] Key rotation, rollback protection, dependency/license inventory, and security review.
@@ -101,4 +106,5 @@ Exit criteria: signed, verified, reproducible release artifacts; performance res
 - Shipping unreviewed third-party binaries.
 - Bundling multiple engines without a documented capability gap.
 - Collecting analytics by default.
-- Claiming anonymity, guaranteed censorship circumvention, or perfect security.
+- Claiming anonymity, guaranteed censorship circumvention, zero leaks, or perfect security without a defined threat model and platform-specific evidence.
+- Claiming a static IP solely because a profile uses VLESS.
