@@ -22,7 +22,7 @@ Deliver a testable first alpha of destination-based routing policy: configured I
 - [x] Run fmt, unit tests, and Clippy in CI; fix formatting findings; final run passed (18 tests total, 11 new Smart Router tests).
 
 ### A2 — IP range data source
-- [x] Define a versioned, source-attributed CIDR dataset format (OPHANUT-CIDR-DATASET v1) with source URL, country, license, retrieval timestamp, and source digest metadata.
+- [x] Define a versioned, source-attributed CIDR dataset format (OPHANUT-CIDR-DATASET v1) with separate IPv4/IPv6 source URLs, country, license, retrieval timestamp, and source digest metadata.
 - [x] Select IPdeny IPv4 and IPv6 Iran zone files; document source limitations, terms, redistribution notice, and fair-use limits in docs/data-sources/.
 - [x] Preserve IPdeny's required Copyrights.txt notice in the repository for any future redistributed zone data.
 - [x] Add strict parser validation, canonicalization, duplicate reporting, bounded overlap reporting, and size/line limits.
@@ -31,8 +31,6 @@ Deliver a testable first alpha of destination-based routing policy: configured I
 - [ ] Implement a concrete HTTPS adapter with timeouts, streaming limits, and conservative refresh cadence.
 - [ ] Provide a real SHA-256 implementation and durable atomic storage with read-back integrity checks and last-known-good retention.
 - [ ] Validate the full live IPv4/IPv6 source lists and record actual duplicate/overlap counts.
-- [ ] Implement/test concrete atomic persistence and prove last-known-good retention on fetch, parse, digest, and storage failures.
-- [ ] Run the parser against the current full IPv4 + IPv6 source files and record actual duplicate/overlap counts.
 - [ ] Do not hardcode a guessed list of Iranian prefixes.
 
 ### A3 — Rule composition and user configuration
