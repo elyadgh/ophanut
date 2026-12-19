@@ -11,6 +11,12 @@ Latest main CI run for that SHA: `50341696167` — success
 **Product readiness:** not usable as a VPN client.  
 **Distribution intent:** personal/free use; no commercial sale or monetization planned; copyleft is acceptable in principle. Current Apache-2.0 license for original OPHANUT code remains unchanged.
 
+## Alpha branch work (not yet merged or CI-validated)
+
+- `core/src/smart_router.rs`: deterministic platform-neutral route-policy engine authored on `feat/alpha-smart-router-core`.
+- Supports IPv4/IPv6 CIDR, domain suffix, app ID, Direct/Proxy/Block actions, explicit default policy, rule priority, and validation.
+- Eleven new unit tests authored; CI execution is pending. This code decides routes only; it does not configure OS networking or provide leak protection.
+
 ## Implemented in the repository
 
 - Initial `ophanut-core` Rust crate.
