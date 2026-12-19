@@ -168,6 +168,20 @@ pub struct FileDatasetStore {
     root: PathBuf,
 }
 
+/// Run one explicit refresh attempt using the concrete HTTPS, SHA-256, and
+/// filesystem adapters. Scheduling and retry policy belong to the owning app.
+pub fn refresh_once(
+    store_root: impl Into<PathBuf>,
+    build: DatasetBuildMetadata,
+) -> Result<CidrDataset, DatasetRefreshError<HttpSourceError, FileStoreError>> {
+    let mut source = HttpIpdenySource::new().map_err(|error| DatasetRefreshError::Fetch {
+        family: ophanut_core::ip_dataset::SourceFileKind::Ipv4,
+        error: HttpSourceError::Client(error),
+    })?;
+    let mut store = FileDatasetStore::new(store_root);
+    refresh_ipdeny_dataset(&mut source, &RealSha256, &mut store, build)
+}
+
 impl FileDatasetStore {
     pub fn new(root: impl Into<PathBuf>) -> Self {
         Self { root: root.into() }
