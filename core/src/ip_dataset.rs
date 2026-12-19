@@ -274,7 +274,6 @@ pub enum DatasetRefreshError<FetchError, StoreError> {
         error: ZoneFileError,
     },
     InvalidBuildMetadata,
-    MissingAddressFamily,
     CombinedPayloadTooLarge,
     InvalidDigestOutput,
     Parse(DatasetParseError),
@@ -435,7 +434,7 @@ fn validate_source_response(
     if response.status_code != 200 {
         return Err(SourceResponseError::UnexpectedStatus(response.status_code));
     }
-    if !response.final_url.starts_with("https://www.ipdeny.com/")
+    if response.final_url != requested_url
         || !requested_url.starts_with("https://www.ipdeny.com/")
     {
         return Err(SourceResponseError::InvalidFinalUrl);
