@@ -3,6 +3,7 @@
 //! This crate intentionally contains no operating-system APIs, networking,
 //! persistence, telemetry transport, or third-party engine integration.
 
+pub mod smart_router;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Platform {
     Windows,
