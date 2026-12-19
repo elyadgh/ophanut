@@ -542,10 +542,7 @@ mod tests {
     #[test]
     fn rejects_dataset_over_byte_limit() {
         let input = format!("{}{}", VALID, " ".repeat(MAX_DATASET_BYTES));
-        assert_eq!(
-            CidrDataset::parse(&input),
-            Err(DatasetParseError::TooLarge)
-        );
+        assert_eq!(CidrDataset::parse(&input), Err(DatasetParseError::TooLarge));
     }
 
     #[test]
@@ -583,7 +580,10 @@ mod tests {
             current: Some(previous.clone()),
             fail_writes: true,
         };
-        assert_eq!(refresh_dataset(&mut store, VALID), Err(RefreshError::Storage(())));
+        assert_eq!(
+            refresh_dataset(&mut store, VALID),
+            Err(RefreshError::Storage(()))
+        );
         assert_eq!(store.current, Some(previous));
     }
 
