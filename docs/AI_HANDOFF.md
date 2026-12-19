@@ -72,7 +72,7 @@ PR #6 passed formatting, all 18 Rust tests (including 11 Smart Router tests), an
 - `core/src/ip_dataset.rs`: versioned v1 dataset envelope, separate IPv4/IPv6 source metadata, parsing/canonicalization, duplicate and overlap reporting, size/line limits, `DatasetStore`, injected `DatasetSource`/`Sha256Provider` interfaces, and `refresh_ipdeny_dataset` orchestration.
 - `docs/data-sources/README.md` documents IPdeny IPv4/IPv6 sources, terms, attribution, redistribution notice, fair-use limits, and the updater contract; `IPdeny-Copyrights.txt` is preserved.
 - The refresh pipeline checks HTTP status, text/plain content type, exact requested final URL, per-file size, UTF-8, expected address family, digest output shape, and overlap policy before storage. Concrete transport, SHA-256, and filesystem snapshot adapters are now authored in the `updater/` crate on the active feature branch; they are pending CI/review/merge.
-- No live data is bundled. No downloader, SHA-256 implementation, scheduler, concrete durable storage, or actual OS routing exists yet.
+- No live data is bundled. Concrete downloader, SHA-256, and filesystem snapshot adapters are authored on the active `feat/alpha-a2-concrete-updater-adapters` branch but are not yet CI-validated or merged. No scheduler or actual OS routing exists.
 
 ## 4. What does NOT exist
 
