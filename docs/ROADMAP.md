@@ -17,7 +17,7 @@ Exit criteria: CI green; core API reviewed; test claims backed by execution.
 
 ## Alpha — Smart Router first vertical slice
 
-See [ALPHA_PLAN.md](ALPHA_PLAN.md) for the task breakdown and acceptance gates. A1 policy code is merged to main via PR #6; Core CI run `50484105110` passed formatting, 18 unit tests, and Clippy. IP data ingestion, OS routing, DNS, fail-closed enforcement, and client UI are not implemented. IP data ingestion, OS routing, DNS, fail-closed enforcement, and client UI are not implemented.
+See [ALPHA_PLAN.md](ALPHA_PLAN.md) for the task breakdown and acceptance gates. A1 policy code is merged to main via PR #6; Core CI run `50484105110` passed formatting, 18 unit tests, and Clippy. A2 parser/source foundation is proposed in PR #7; its head CI run `50498639157` passed formatting, 33 tests, and Clippy. The downloader, digest verification, concrete atomic storage, OS routing, DNS, fail-closed enforcement, and client UI remain unimplemented.
 
 ## Phase 1 — specifications and engine selection
 
