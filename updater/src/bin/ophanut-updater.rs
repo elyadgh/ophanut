@@ -140,7 +140,7 @@ fn usage_error() -> io::Error {
 #[cfg(test)]
 mod tests {
     use super::{parse_args, Command};
-    use std::path::{Path, PathBuf};
+    use std::path::Path;
 
     fn args(values: &[&str]) -> Vec<String> {
         values.iter().map(|value| (*value).to_owned()).collect()
