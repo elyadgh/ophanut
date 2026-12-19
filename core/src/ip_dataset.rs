@@ -1038,6 +1038,78 @@ mod tests {
     }
 
     #[test]
+    fn refresh_pipeline_rejects_same_host_redirect_to_different_zone() {
+        let mut source = fake_source(b"192.0.2.0/24\n", b"2001:db8::/32\n");
+        source.responses[0].as_mut().unwrap().final_url =
+            "https://www.ipdeny.com/ipblocks/data/countries/us.zone".into();
+        let mut store = MemoryStore::default();
+
+        assert_eq!(
+            refresh_ipdeny_dataset(
+                &mut source,
+                &fake_hasher(),
+                &mut store,
+                build_metadata()
+            ),
+            Err(DatasetRefreshError::InvalidResponse {
+                family: SourceFileKind::Ipv4,
+                error: SourceResponseError::InvalidFinalUrl
+            })
+        );
+    }
+
+    #[test]
+    fn refresh_pipeline_preserves_store_when_ipv6_fetch_fails() {
+        let previous = CidrDataset::parse(VALID).unwrap();
+        let mut store = MemoryStore {
+            current: Some(previous.clone()),
+            fail_writes: false,
+        };
+        let mut source = FakeSource {
+            responses: VecDeque::from([
+                Ok(source_response(IPDENY_IPV4_URL, b"192.0.2.0/24\n")),
+                Err("IPv6 source unavailable"),
+            ]),
+            requested_urls: Vec::new(),
+        };
+
+        assert_eq!(
+            refresh_ipdeny_dataset(
+                &mut source,
+                &fake_hasher(),
+                &mut store,
+                build_metadata()
+            ),
+            Err(DatasetRefreshError::Fetch {
+                family: SourceFileKind::Ipv6,
+                error: "IPv6 source unavailable"
+            })
+        );
+        assert_eq!(store.current, Some(previous));
+    }
+
+    #[test]
+    fn refresh_pipeline_preserves_store_when_atomic_replace_fails() {
+        let previous = CidrDataset::parse(VALID).unwrap();
+        let mut store = MemoryStore {
+            current: Some(previous.clone()),
+            fail_writes: true,
+        };
+        let mut source = fake_source(b"192.0.2.0/24\n", b"2001:db8::/32\n");
+
+        assert_eq!(
+            refresh_ipdeny_dataset(
+                &mut source,
+                &fake_hasher(),
+                &mut store,
+                build_metadata()
+            ),
+            Err(DatasetRefreshError::Storage("storage failure"))
+        );
+        assert_eq!(store.current, Some(previous));
+    }
+
+    #[test]
     fn refresh_pipeline_rejects_non_success_http_status() {
         let mut source = fake_source(b"192.0.2.0/24\n", b"2001:db8::/32\n");
         source.responses[0].as_mut().unwrap().status_code = 503;
