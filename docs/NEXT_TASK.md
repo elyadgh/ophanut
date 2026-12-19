@@ -14,7 +14,7 @@ Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The p
 - Core parser and atomic-store boundary are in main via PR #7, squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`.
 - Post-merge CI run `50498844276` passed formatting, 33 tests, and Clippy.
 - The parser validates the SHA-256 field format only. PR #9 proposes calculating a digest through an injected provider; it is not an upstream signature or source-authentication mechanism.
-- PR #9 adds source/digest/store ports and validates response metadata, exact requested URLs, address family, overlaps, and storage handoff; its CI result must be checked before merge.
+- PR #9 adds source/digest/store ports and validates response metadata, exact requested URLs, address family, overlaps, and storage handoff; its head CI run `50500243363` passed formatting, 49 tests, and Clippy; review it before merge.
 - No actual live dataset is bundled, no concrete HTTP client or SHA-256 implementation exists, and no durable storage adapter exists yet.
 
 ## Work sequence
