@@ -189,6 +189,7 @@ impl FileDatasetStore {
     fn open_lock(&self) -> Result<File, FileStoreError> {
         OpenOptions::new()
             .create(true)
+            .truncate(false)
             .read(true)
             .write(true)
             .open(self.root.join(".store.lock"))
@@ -210,13 +211,17 @@ impl FileDatasetStore {
         }
 
         snapshots.sort_by(|left, right| right.0.cmp(&left.0));
+        let had_snapshots = !snapshots.is_empty();
         for (_, path) in snapshots {
-            match read_and_verify_snapshot(&path) {
-                Ok(dataset) => return Ok(Some(dataset)),
-                Err(_) => continue,
+            if let Ok(dataset) = read_and_verify_snapshot(&path) {
+                return Ok(Some(dataset));
             }
         }
-        Ok(None)
+        if had_snapshots {
+            Err(FileStoreError::CorruptSnapshot)
+        } else {
+            Ok(None)
+        }
     }
 
     fn highest_version_on_disk(&self) -> Result<Option<String>, FileStoreError> {
