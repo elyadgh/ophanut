@@ -16,7 +16,7 @@ Finish the source-to-storage path for the Iranian IPv4 and IPv6 CIDR datasets. T
   - RustCrypto SHA-256 implementation;
   - immutable versioned filesystem snapshots with inter-process locking, read-back digest/parser verification, monotonic version checks, and retention of older snapshots;
   - corruption fallback and unit tests.
-- No live IPdeny dataset has been fetched or accepted yet. No scheduled updater, Android/Windows app integration, OS routing, or working VPN exists.
+- No updater-driven live dataset has been accepted yet. No scheduled updater, Android/Windows app integration, OS routing, or working VPN exists.
 
 ## Work sequence
 
