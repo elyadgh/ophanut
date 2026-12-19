@@ -2,7 +2,8 @@
 
 Last updated: 2026-12-19  
 Repository: elyadgh/ophanut  
-Smart Router squash merge: `049f75f85f25d003301718dea12555b443a301d7` (PR #6)
+Smart Router squash merge: `049f75f85f25d003301718dea12555b443a301d7` (PR #6)  
+CIDR dataset foundation squash merge: `7d260e932277371dc0f75f91fc1ecf3504b8ceeb` (PR #7)
 
 ## Executive status
 
