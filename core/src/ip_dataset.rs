@@ -686,7 +686,7 @@ mod tests {
     use super::*;
 
     const VALID: &str = "OPHANUT-CIDR-DATASET v1
-# version=2026-12-19.1
+# version=20261219T120000Z-000001
 # country=IR
 # source_ipv4_url=https://www.ipdeny.com/ipblocks/data/countries/ir.zone
 # source_ipv6_url=https://www.ipdeny.com/ipv6/ipaddresses/blocks/ir.zone
