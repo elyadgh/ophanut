@@ -38,7 +38,7 @@ CIDR dataset foundation squash merge: `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`
 - `docs/data-sources/README.md`: IPdeny source URLs, source limitations, redistribution requirements, fair-use limits, and refresh contract.
 - `docs/data-sources/IPdeny-Copyrights.txt`: preserved upstream notice for future redistribution of IPdeny zone data.
 - PR #7 merged via squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`; post-merge CI run `50498844276` passed formatting, all 33 Rust tests, and Clippy with warnings denied.
-- The parser and orchestration are not a concrete downloader or persistent store. No full source dataset is bundled; concrete HTTP transport, a real SHA-256 provider, durable atomic persistence, and scheduled refresh remain pending.
+- The parser and orchestration are not themselves a concrete downloader or persistent store. No full source dataset is bundled; concrete HTTP transport, a real SHA-256 provider, durable atomic persistence, and scheduled refresh remain pending.
 
 ## In review in PR #9 — refresh orchestration
 
