@@ -35,7 +35,7 @@ The core parser accepts UTF-8 text in this format:
 
 ~~~text
 OPHANUT-CIDR-DATASET v1
-# version=2026-12-19.2
+# version=20261219T130000Z-000002
 # country=IR
 # source_ipv4_url=https://www.ipdeny.com/ipblocks/data/countries/ir.zone
 # source_ipv6_url=https://www.ipdeny.com/ipv6/ipaddresses/blocks/ir.zone
@@ -64,7 +64,7 @@ A platform updater must:
 2. Reject any redirect that changes the requested URL; do not silently accept another country path on the same host.
 3. Require HTTP 200, text/plain content type, non-empty UTF-8 data, and only CIDRs from the expected address family.
 4. Normalize each source line to canonical CIDR notation, preserve duplicates, concatenate IPv4 lines then one newline then IPv6 lines (no trailing newline), and compute SHA-256 over that payload. Record it for identity and later read-back integrity checks. This does not authenticate IPdeny's response.
-5. Construct the v1 envelope with a monotonic dataset version and UTC retrieval timestamp.
+5. Construct the v1 envelope with a lexicographically sortable monotonic dataset version (for example, 20261219T130000Z-000002) and UTC retrieval timestamp. Storage must reject version regressions.
 6. Parse and validate the candidate fully before touching the active dataset.
 7. Apply a policy for duplicate/overlap reports. Unexpected overlaps reject the candidate; duplicates are counted and surfaced.
 8. Write candidate data to a new temporary file, flush it, and verify it can be read back and matches the recorded digest.
