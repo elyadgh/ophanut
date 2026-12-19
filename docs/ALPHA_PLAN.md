@@ -22,10 +22,14 @@ Deliver a testable first alpha of destination-based routing policy: configured I
 - [x] Run fmt, unit tests, and Clippy in CI; fix formatting findings; final run passed (18 tests total, 11 new Smart Router tests).
 
 ### A2 — IP range data source
-- [ ] Define a versioned, source-attributed CIDR dataset format.
-- [ ] Select authoritative/public source(s) and document update cadence and licensing.
-- [ ] Add strict parser validation, duplicate/overlap reporting, size limits, and atomic replacement.
-- [ ] Keep last-known-good data if refresh fails.
+- [x] Define a versioned, source-attributed CIDR dataset format (OPHANUT-CIDR-DATASET v1) with source URL, country, license, retrieval timestamp, and source digest metadata.
+- [x] Select IPdeny IPv4 and IPv6 Iran zone files; document source limitations, terms, redistribution notice, and fair-use limits in docs/data-sources/.
+- [x] Preserve IPdeny's required Copyrights.txt notice in the repository for any future redistributed zone data.
+- [x] Add strict parser validation, canonicalization, duplicate reporting, bounded overlap reporting, and size/line limits.
+- [x] Define the atomic dataset-store boundary; parsing/validation completes before a store is asked to replace its active snapshot.
+- [ ] Implement the HTTPS updater, response limits, SHA-256 verification, monotonic versioning, and refresh cadence.
+- [ ] Implement/test concrete atomic persistence and prove last-known-good retention on fetch, parse, digest, and storage failures.
+- [ ] Run the parser against the current full IPv4 + IPv6 source files and record actual duplicate/overlap counts.
 - [ ] Do not hardcode a guessed list of Iranian prefixes.
 
 ### A3 — Rule composition and user configuration
@@ -87,3 +91,9 @@ Merged into main via PR #6 (squash commit `049f75f85f25d003301718dea12555b443a30
 - exported as `ophanut_core::smart_router`
 - IPv4/IPv6 CIDR matching and policy decisions
 - 11 Smart Router unit tests pass in CI
+
+A2 implementation is in review on `feat/alpha-iran-cidr-dataset`:
+- `core/src/ip_dataset.rs`: v1 envelope parser, metadata validation, canonicalization, deduplication, overlap report, and atomic-store port.
+- `docs/data-sources/README.md`: IPdeny source and update/redistribution contract.
+- `docs/data-sources/IPdeny-Copyrights.txt`: required source notice.
+- The full live IPdeny lists are not vendored yet; updater, digest verification, platform storage, and full-source validation remain outstanding.
