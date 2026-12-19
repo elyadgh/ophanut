@@ -768,7 +768,7 @@ mod tests {
 
     fn build_metadata() -> DatasetBuildMetadata {
         DatasetBuildMetadata {
-            version: "2026-12-19.2".into(),
+            version: "20261219T130000Z-000002".into(),
             retrieved_at: "2026-12-19T13:00:00Z".into(),
         }
     }
@@ -940,7 +940,7 @@ mod tests {
 
     #[test]
     fn refresh_pipeline_fetches_both_families_and_commits_valid_candidate() {
-        let mut source = fake_source(b"192.0.2.0/24\n", b"2001:db8::/32\n");
+        let mut source = fake_source(b"192.0.2.17/24\n", b"2001:db8::1/32\n");
         let mut store = MemoryStore::default();
         let dataset =
             refresh_ipdeny_dataset(&mut source, &fake_hasher(), &mut store, build_metadata())
