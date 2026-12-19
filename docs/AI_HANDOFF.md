@@ -10,10 +10,10 @@
 - Project type: independent VPN/networking client; not a fork.
 - Smart Router policy core merged to main in PR #6 (squash commit `049f75f85f25d003301718dea12555b443a301d7`).
 - Alpha A2 CIDR dataset parser/source foundation merged in PR #7 (squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`).
-- Current known state: Phase 1 — product requirements and networking-engine evaluation; Alpha A2 parser/source foundation and refresh orchestration are merged.
-- Latest verified implementation main SHA: `66773dfdc3afbab5b6c98ba3033edca94a767482` (PR #9).
-- Latest verified core CI for implementation SHA `66773df`: GitHub Actions run `50500734469`, completed successfully. Formatting, all 49 Rust tests, and Clippy all passed.
-- PR #6 is merged. PR #7 (Iranian CIDR dataset foundation) is merged via `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`; PR #9 (refresh orchestration) is merged via `66773dfdc3afbab5b6c98ba3033edca94a767482`. Post-merge CI run `50500734469` passed formatting, all 49 tests, and Clippy. PR #5 architecture documentation remains a separate draft PR.
+- Current known state: Phase 1 — product requirements and networking-engine evaluation; Alpha A2 parser/source foundation, refresh orchestration, and concrete updater adapters are merged.
+- Latest verified implementation main SHA: `be1a5a167e146e9017680a6ed77468c238f380f4` (PR #11).
+- Latest verified main CI: GitHub Actions run `50521298001`, completed successfully. Formatting, 49 core tests, 9 updater tests, and Clippy for both crates all passed.
+- PR #6 is merged. PR #7 (Iranian CIDR dataset foundation), PR #9 (refresh orchestration), and PR #11 (concrete updater adapters) are merged. PR #11 squash commit is `be1a5a167e146e9017680a6ed77468c238f380f4`. PR #5 architecture documentation remains a separate draft PR.
 - Product is **not a usable VPN client yet**. No tunnel or platform app exists.
 
 This snapshot is historical once main advances. Start every session by checking the actual latest main SHA, open PRs, and CI.
@@ -71,8 +71,8 @@ PR #6 passed formatting, all 18 Rust tests (including 11 Smart Router tests), an
 ### CIDR dataset foundation merged in PR #7
 - `core/src/ip_dataset.rs`: versioned v1 dataset envelope, separate IPv4/IPv6 source metadata, parsing/canonicalization, duplicate and overlap reporting, size/line limits, `DatasetStore`, injected `DatasetSource`/`Sha256Provider` interfaces, and `refresh_ipdeny_dataset` orchestration.
 - `docs/data-sources/README.md` documents IPdeny IPv4/IPv6 sources, terms, attribution, redistribution notice, fair-use limits, and the updater contract; `IPdeny-Copyrights.txt` is preserved.
-- The refresh pipeline checks HTTP status, text/plain content type, exact requested final URL, per-file size, UTF-8, expected address family, digest output shape, and overlap policy before storage. Concrete transport, SHA-256, and filesystem snapshot adapters are now authored in the `updater/` crate on the active feature branch; PR #11 CI run `50520975401` passed formatting, 49 core tests, 9 updater tests, and Clippy for both crates; merge is pending.
-- No live data is bundled. Concrete downloader, SHA-256, and filesystem snapshot adapters are authored on the active `feat/alpha-a2-concrete-updater-adapters` branch but are not yet CI-validated or merged. No scheduler or actual OS routing exists.
+- The refresh pipeline checks HTTP status, text/plain content type, exact requested final URL, per-file size, UTF-8, expected address family, digest output shape, and overlap policy before storage. Concrete transport, SHA-256, and filesystem snapshot adapters are merged in the `updater/` crate via PR #11. Post-merge CI run `50521298001` passed formatting, 49 core tests, 9 updater tests, and Clippy for both crates.
+- No live data is bundled. Concrete downloader, SHA-256, and filesystem snapshot adapters are merged in `updater/`; no scheduled refresh or actual OS routing exists.
 
 ## 4. What does NOT exist
 
@@ -84,7 +84,7 @@ Do not imply any of these have been implemented:
 - Profile persistence, encryption at rest, import/export, or subscription parser.
 - Smart Connect probe scheduler or real latency test.
 - Split tunneling.
-- Updater, signed update manifest, signing-key management, telemetry pipeline.
+- Scheduled updater, signed update manifest, signing-key management, telemetry pipeline.
 - Android/Windows build pipelines or APK/MSI/EXE artifacts.
 
 ## 5. Architecture constraints
