@@ -13,8 +13,8 @@ Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The p
 - The required upstream copyright notice is preserved in `docs/data-sources/IPdeny-Copyrights.txt`.
 - Core parser and atomic-store boundary are in main via PR #7, squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`.
 - Post-merge CI run `50498844276` passed formatting, 33 tests, and Clippy.
-- The parser validates the SHA-256 field format only. PR #9 proposes calculating a digest through an injected provider; it is not an upstream signature or source-authentication mechanism.
-- PR #9 adds source/digest/store ports and validates response metadata, exact requested URLs, address family, overlaps, and storage handoff; post-merge CI run `50500734469` passed formatting, 49 tests, and Clippy.
+- The parser validates the SHA-256 field format only. The refresh orchestrator computes a digest through an injected provider over normalized canonical CIDR lines; there is no concrete SHA-256 implementation yet, and this is not an upstream signature or source-authentication mechanism.
+- PR #9 merged source/digest/store ports and validates response metadata, exact requested URLs, address family, overlaps, and storage handoff; post-merge CI run `50500734469` passed formatting, 49 tests, and Clippy.
 - No actual live dataset is bundled, no concrete HTTP client or SHA-256 implementation exists, and no durable storage adapter exists yet.
 
 ## Work sequence
@@ -24,7 +24,7 @@ Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The p
    - HTTPS only; reject redirects that change either requested URL.
    - Strict connect/read deadlines and streaming response caps (4 MiB per source file).
    - Fetch IPv4 and IPv6 source files independently and enforce HTTP 200 plus text/plain.
-   - Compute SHA-256 over the exact IPv4 response bytes, one newline byte, then exact IPv6 response bytes. Store the digest for identity/read-back integrity; do not describe it as upstream authentication.
+   - Normalize each source prefix to canonical CIDR notation, preserve duplicates, concatenate IPv4 lines then one newline then IPv6 lines (no trailing newline), and compute SHA-256 over this normalized payload. Store the payload and digest for read-back integrity; do not describe it as upstream authentication.
    - Supply UTC retrieval time, a monotonic dataset version, and source attribution.
 3. Provide a reviewed SHA-256 implementation and concrete durable atomic storage:
    - Write a candidate to a new temporary file.
