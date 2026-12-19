@@ -203,7 +203,6 @@ pub trait DatasetStore {
     fn replace_atomically(&mut self, candidate: CidrDataset) -> Result<(), Self::Error>;
 }
 
-
 /// A successful HTTP response returned by a platform-specific source adapter.
 /// The adapter must enforce TLS, deadlines, response streaming limits, and
 /// redirect restrictions before returning this value.
