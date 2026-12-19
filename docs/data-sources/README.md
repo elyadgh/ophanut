@@ -45,7 +45,7 @@ OPHANUT-CIDR-DATASET v1
 <one IPv4 or IPv6 CIDR per line>
 ~~~
 
-The IPv4 and IPv6 source files are fetched separately and combined into one envelope by the core refresh orchestrator through injected source and digest interfaces. The two exact source URLs are recorded separately. source_sha256 is computed over the exact IPv4 response bytes, one newline byte, then the exact IPv6 response bytes. It is a content-identity/read-back integrity value, not an upstream signature or proof of origin: IPdeny does not provide a signed checksum in this workflow. The core checks the digest's representation; a platform adapter must provide a real, reviewed SHA-256 implementation and should verify the persisted bytes against the recorded digest when reading the dataset.
+The IPv4 and IPv6 source files are fetched separately and combined into one envelope by the core refresh orchestrator through injected source and digest interfaces. The two exact source URLs are recorded separately. source_sha256 is computed over the normalized canonical CIDR lines in input order: IPv4 lines, one newline separator, then IPv6 lines, with no trailing newline. Duplicate lines are retained in this payload so the parser can report them. It is a content-identity/read-back integrity value, not an upstream signature or proof of origin: IPdeny does not provide a signed checksum in this workflow. The core checks the digest's representation; a platform adapter must provide a real, reviewed SHA-256 implementation and should verify the persisted bytes against the recorded digest when reading the dataset.
 
 The parser:
 - rejects unsupported schema versions, malformed metadata, invalid CIDRs, empty datasets, files over 8 MiB, and more than 100,000 prefix lines;
@@ -63,7 +63,7 @@ A platform updater must:
 1. Fetch both exact source URLs over HTTPS with strict timeouts and a 4 MiB per-file streaming cap.
 2. Reject any redirect that changes the requested URL; do not silently accept another country path on the same host.
 3. Require HTTP 200, text/plain content type, non-empty UTF-8 data, and only CIDRs from the expected address family.
-4. Compute SHA-256 over the exact IPv4 bytes, one newline byte, then exact IPv6 bytes; record it for identity and later read-back integrity checks. This does not authenticate IPdeny's response.
+4. Normalize each source line to canonical CIDR notation, preserve duplicates, concatenate IPv4 lines then one newline then IPv6 lines (no trailing newline), and compute SHA-256 over that payload. Record it for identity and later read-back integrity checks. This does not authenticate IPdeny's response.
 5. Construct the v1 envelope with a monotonic dataset version and UTC retrieval timestamp.
 6. Parse and validate the candidate fully before touching the active dataset.
 7. Apply a policy for duplicate/overlap reports. Unexpected overlaps reject the candidate; duplicates are counted and surfaced.
