@@ -94,7 +94,7 @@ Merged into main via PR #6 (squash commit `049f75f85f25d003301718dea12555b443a30
 - 11 Smart Router unit tests pass in CI
 
 A2 parser/source foundation merged via PR #7 (squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`); refresh orchestration merged via PR #9 (squash commit `66773dfdc3afbab5b6c98ba3033edca94a767482`):
-- `core/src/ip_dataset.rs`: v1 envelope parser, metadata validation, canonicalization, deduplication, overlap report, and atomic-store port.
+- `core/src/ip_dataset.rs`: v1 envelope parser, metadata validation, canonicalization, deduplication, overlap report, atomic-store port, injected source/digest ports, and refresh orchestration.
 - `docs/data-sources/README.md`: IPdeny source and update/redistribution contract.
 - `docs/data-sources/IPdeny-Copyrights.txt`: required source notice.
 - The full live IPdeny lists are not vendored yet; concrete transport, real SHA-256 implementation, platform storage, scheduled refresh, and full-source validation remain outstanding.
