@@ -53,7 +53,7 @@ Refresh orchestration squash merge: `66773dfdc3afbab5b6c98ba3033edca94a767482` (
 - `updater/` keeps concrete network and filesystem dependencies outside `ophanut-core`.
 - `HttpIpdenySource` pins the two exact IPdeny URLs, disables redirects, applies 10-second connect / 30-second total timeouts, caps response bytes while streaming, and enforces at least 500 ms between completed downloads.
 - `RealSha256` uses RustCrypto SHA-256 over the canonical source payload.
-- `FileDatasetStore` uses immutable versioned snapshots, an inter-process lock, digest/parser read-back verification, monotonic version checks, and retention of previous snapshots.
+- `FileDatasetStore` uses immutable versioned snapshots, an inter-process lock, digest/parser read-back verification, monotonic version checks, and retention of previous snapshots. `refresh_once` serializes full refresh attempts across processes sharing the store directory.
 - Recovery falls back to the previous valid snapshot if the newest is corrupt; if all snapshots are corrupt, loading returns an error. Directory fsync is best-effort on Unix and is not portable through the standard library on Windows.
 - Tests cover a SHA-256 known vector, bounded reads, URL allowlisting, immutable publication, monotonic versions, idempotency, and corrupt-latest fallback.
 - This branch has not yet passed CI or been merged. No live IPdeny fetch has been performed.
