@@ -1,43 +1,55 @@
-# Next task — networking engine decision
+# Next task — compatibility-first engine audit
 
 This file is the actionable queue for the next AI/developer session. Update it when the task changes; do not leave stale completed steps unchecked.
 
 ## Objective
 
-Choose an engine strategy for OPHANUT Android + Windows based on verified technical fit and compliance, then record the decision before integration.
+Turn the owner's approved **compatible** engine strategy into an evidence-backed engine recommendation for OPHANUT Android + Windows. Audit Aether Core and Xray first because they are the closest relevant compatibility path to the Aethon behavior being studied. This is an evaluation priority, not an engine selection.
 
-## Owner constraints already settled
+## Owner decisions already settled
 
-- Personal/free project; no commercial sale or monetization planned.
-- Copyleft is acceptable in principle.
-- Existing Apache-2.0 license for OPHANUT's original code remains unchanged unless a reviewed ADR deliberately changes it.
-- Product must remain independent; no copying another client application's source, UI, assets, or identity.
+- Android UI: native Kotlin + Jetpack Compose.
+- Windows UI: Tauri v2 + small TypeScript frontend.
+- Engine strategy: compatibility-first; evaluate Aether Core and Xray first.
+- Version 1 priority: balanced.
+- Personal/free use; no commercial sale or monetization planned.
+- Copyleft is acceptable in principle, but exact license obligations remain mandatory.
+- Existing Apache-2.0 license for original OPHANUT core code remains unchanged unless a reviewed ADR deliberately changes it.
+- Product remains independent; no copying another client application's source, UI, assets, or identity.
 
 ## Work sequence
 
 1. **Refresh repository state**
    - Fetch latest main SHA, open PRs, and main CI.
-   - Read AGENTS.md and AI_HANDOFF.md.
+   - Read AGENTS.md, AI_HANDOFF.md, PROJECT_STATUS.md, ROADMAP.md, and relevant ADRs.
 2. **Resolve product capability requirements**
-   - Inventory required protocols and transports from the owner's actual server/profile use cases.
+   - Inventory required protocols/transports from actual intended server/profile use cases.
+   - Build a capability matrix by platform, engine, protocol, transport, and security mode.
    - Do not infer that every enum in core is a supported feature.
-   - Record missing requirements as questions only if they block the engine choice.
-3. **Deep audit candidate releases**
-   - Start with sing-box and Xray-core.
-   - Record exact release tag and immutable commit SHA.
-   - Inspect top-level license, source headers, bundled components, dependency tree, native libraries, build scripts, notices, redistribution and source obligations.
-   - Inspect supported architectures, Android API/ABI, Windows versions, TUN implementation, route/DNS behavior, process model, cancellation, readiness, cleanup, and update cadence.
-   - Review security advisories and release provenance; record hashes/signatures for any artifacts examined.
-   - Mihomo remains conditional until its conflicting license metadata is reconciled from exact tagged source.
+3. **Deep audit Aether Core**
+   - Identify the exact Aether Core release/commit used by the audited Aethon release; verify this from immutable upstream evidence.
+   - Record exact tag and commit SHA.
+   - Inspect license files and source headers, transitive dependencies, native libraries, build scripts, notices, redistribution/source obligations, and any restrictions relevant to redistribution.
+   - Inspect Android API/ABI, gomobile/JNI or other bridge requirements, VpnService/TUN descriptor ownership, readiness, cancellation, cleanup, and supported protocol combinations.
+   - Inspect Windows process model, TUN/driver strategy, route/DNS behavior, elevation, crash recovery, and supported protocol combinations.
+   - Review upstream security advisories, release provenance, maintenance activity, signatures/hashes, and build reproducibility.
+4. **Deep audit Xray-core**
+   - Repeat the same exact-version source, license, dependency, security, provenance, maintenance, Android lifecycle, and Windows TUN/route/DNS review.
+   - Explicitly compare required protocol/transport/security combinations against Aether Core.
+5. **Use alternatives only to resolve evidenced gaps**
+   - Keep sing-box as the first comparator if Aether Core/Xray fail a mandatory capability or platform gate.
+   - Keep Mihomo conditional until its license discrepancy is resolved from exact tagged source and dependency inventory.
    - Treat WireGuard as a possible dedicated adapter, not a replacement for a multi-protocol engine.
-4. **Write decision**
-   - Compare candidates against required protocols, platform lifecycle, reliability, security, maintenance, packaging, and compliance.
-   - Record recommendation, rejected alternatives, risks, and verification evidence in a new ADR.
+   - Do not turn the compatibility-first choice into a multi-engine bundle by default.
+6. **Write decision**
+   - Compare candidates against required protocols, Android and Windows lifecycle, reliability, security, maintenance, packaging, resource use, and compliance.
+   - Record recommendation, rejected alternatives, risks, and evidence in a separate engine-selection ADR.
+   - Select the smallest engine set that satisfies mandatory requirements.
    - No engine source or binary is integrated before this decision.
-5. **Prototype**
+7. **Prototype**
    - Use a separate, minimal adapter/prototype branch.
    - Prove start/readiness/stop/cancel/failure cleanup and route rollback.
-   - Test DNS, IPv4/IPv6, UDP, network change, sleep/resume, and disconnect behavior.
+   - Test DNS, IPv4/IPv6, UDP, network change, sleep/resume, repeated connect/disconnect, and disconnect leak behavior.
    - Do not expose Connected before reachability verification.
 
 ## Acceptance criteria
@@ -45,14 +57,16 @@ Choose an engine strategy for OPHANUT Android + Windows based on verified techni
 - Exact upstream versions and immutable SHAs are recorded.
 - License/dependency obligations are understood and compatible with the owner's preference.
 - Android and Windows support claims are backed by source/docs or prototype evidence.
-- Decision ADR exists and explains why the chosen engine is preferred.
+- Required profile/protocol combinations are based on explicit product requirements.
+- Engine-selection ADR exists and explains the chosen minimum engine set.
 - No copied client UI/assets/branding or unpinned binaries.
 - Relevant checks pass; docs/status/roadmap/handoff are updated.
-- PR is reviewed and merged only when green.
+- PR is reviewed before merge.
 
 ## Explicitly out of scope for this task
 
 - Claiming a working VPN exists.
-- Building full Android/Windows UI before the engine/platform boundaries are known.
+- Building full Android/Windows UI before engine and platform boundaries are proven.
+- Bundling multiple engines without a documented capability gap.
 - Adding analytics or collecting user data by default.
 - Choosing an engine solely because it has the most protocol names.
