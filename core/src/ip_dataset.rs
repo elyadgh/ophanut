@@ -25,9 +25,9 @@ pub struct DatasetMetadata {
     pub source_ipv6_url: String,
     pub source_license: String,
     pub retrieved_at: String,
-    /// SHA-256 of the normalized source payload, verified by the downloader
-    /// before parsing. This module validates its representation, not digest
-    /// authenticity; do not treat a syntactically valid hash as verified.
+    /// SHA-256 of the exact IPv4 bytes, one newline byte, then IPv6 bytes.
+    /// It is a content identity/read-back integrity value, not a signature or
+    /// proof of upstream origin.
     pub source_sha256: String,
 }
 
@@ -270,6 +270,7 @@ pub enum DatasetRefreshError<FetchError, StoreError> {
         family: SourceFileKind,
     },
     InvalidBuildMetadata,
+    MissingAddressFamily,
     CombinedPayloadTooLarge,
     InvalidDigestOutput,
     Parse(DatasetParseError),
@@ -647,6 +648,86 @@ mod tests {
 2001:db8:1::1/48
 ";
 
+    use std::collections::VecDeque;
+
+    struct FakeSource {
+        responses: VecDeque<Result<DatasetSourceResponse, &'static str>>,
+        requested_urls: Vec<&'static str>,
+    }
+
+    impl DatasetSource for FakeSource {
+        type Error = &'static str;
+
+        fn fetch(
+            &mut self,
+            url: &'static str,
+            _max_bytes: usize,
+        ) -> Result<DatasetSourceResponse, Self::Error> {
+            self.requested_urls.push(url);
+            self.responses.pop_front().unwrap_or(Err("missing response"))
+        }
+    }
+
+    struct FakeHasher {
+        output: String,
+    }
+
+    impl Sha256Provider for FakeHasher {
+        fn sha256_hex(&self, _payload: &[u8]) -> String {
+            self.output.clone()
+        }
+    }
+
+    #[derive(Default)]
+    struct MemoryStore {
+        current: Option<CidrDataset>,
+        fail_writes: bool,
+    }
+
+    impl DatasetStore for MemoryStore {
+        type Error = &'static str;
+
+        fn replace_atomically(&mut self, candidate: CidrDataset) -> Result<(), Self::Error> {
+            if self.fail_writes {
+                return Err("storage failure");
+            }
+            self.current = Some(candidate);
+            Ok(())
+        }
+    }
+
+    fn source_response(url: &str, body: &[u8]) -> DatasetSourceResponse {
+        DatasetSourceResponse {
+            final_url: url.to_owned(),
+            status_code: 200,
+            content_type: "text/plain; charset=utf-8".into(),
+            body: body.to_vec(),
+        }
+    }
+
+    fn fake_source(ipv4: &[u8], ipv6: &[u8]) -> FakeSource {
+        FakeSource {
+            responses: VecDeque::from([
+                Ok(source_response(IPDENY_IPV4_URL, ipv4)),
+                Ok(source_response(IPDENY_IPV6_URL, ipv6)),
+            ]),
+            requested_urls: Vec::new(),
+        }
+    }
+
+    fn build_metadata() -> DatasetBuildMetadata {
+        DatasetBuildMetadata {
+            version: "2026-12-19.2".into(),
+            retrieved_at: "2026-12-19T13:00:00Z".into(),
+        }
+    }
+
+    fn fake_hasher() -> FakeHasher {
+        FakeHasher {
+            output: "b".repeat(64),
+        }
+    }
+
     #[test]
     fn parses_both_families_and_canonicalizes_host_bits() {
         let dataset = CidrDataset::parse(VALID).unwrap();
@@ -804,6 +885,185 @@ mod tests {
             Err(RefreshError::Storage(()))
         );
         assert_eq!(store.current, Some(previous));
+    }
+
+    #[test]
+    fn refresh_pipeline_fetches_both_families_and_commits_valid_candidate() {
+        let mut source = fake_source(b"192.0.2.0/24\n", b"2001:db8::/32\n");
+        let mut store = MemoryStore::default();
+        let dataset = refresh_ipdeny_dataset(
+            &mut source,
+            &fake_hasher(),
+            &mut store,
+            build_metadata(),
+        )
+        .unwrap();
+
+        assert_eq!(dataset.prefixes.len(), 2);
+        assert_eq!(dataset.metadata.source_ipv4_url, IPDENY_IPV4_URL);
+        assert_eq!(dataset.metadata.source_ipv6_url, IPDENY_IPV6_URL);
+        assert_eq!(
+            source.requested_urls,
+            vec![IPDENY_IPV4_URL, IPDENY_IPV6_URL]
+        );
+        assert_eq!(store.current, Some(dataset));
+    }
+
+    #[test]
+    fn refresh_pipeline_rejects_cross_host_redirect() {
+        let mut source = fake_source(b"192.0.2.0/24\n", b"2001:db8::/32\n");
+        source.responses[0].as_mut().unwrap().final_url = "https://evil.example/ir.zone".into();
+        let mut store = MemoryStore::default();
+
+        assert_eq!(
+            refresh_ipdeny_dataset(
+                &mut source,
+                &fake_hasher(),
+                &mut store,
+                build_metadata()
+            ),
+            Err(DatasetRefreshError::InvalidResponse {
+                family: SourceFileKind::Ipv4,
+                error: SourceResponseError::InvalidFinalUrl
+            })
+        );
+        assert!(store.current.is_none());
+    }
+
+    #[test]
+    fn refresh_pipeline_rejects_non_success_http_status() {
+        let mut source = fake_source(b"192.0.2.0/24\n", b"2001:db8::/32\n");
+        source.responses[0].as_mut().unwrap().status_code = 503;
+        let mut store = MemoryStore::default();
+
+        assert_eq!(
+            refresh_ipdeny_dataset(
+                &mut source,
+                &fake_hasher(),
+                &mut store,
+                build_metadata()
+            ),
+            Err(DatasetRefreshError::InvalidResponse {
+                family: SourceFileKind::Ipv4,
+                error: SourceResponseError::UnexpectedStatus(503)
+            })
+        );
+    }
+
+    #[test]
+    fn refresh_pipeline_rejects_oversized_response() {
+        let oversized = vec![b'0'; MAX_SOURCE_FILE_BYTES + 1];
+        let mut source = fake_source(&oversized, b"2001:db8::/32\n");
+        let mut store = MemoryStore::default();
+
+        assert_eq!(
+            refresh_ipdeny_dataset(
+                &mut source,
+                &fake_hasher(),
+                &mut store,
+                build_metadata()
+            ),
+            Err(DatasetRefreshError::InvalidResponse {
+                family: SourceFileKind::Ipv4,
+                error: SourceResponseError::TooLarge
+            })
+        );
+    }
+
+    #[test]
+    fn refresh_pipeline_rejects_invalid_utf8() {
+        let mut source = fake_source(&[0xff, 0xfe], b"2001:db8::/32\n");
+        let mut store = MemoryStore::default();
+
+        assert_eq!(
+            refresh_ipdeny_dataset(
+                &mut source,
+                &fake_hasher(),
+                &mut store,
+                build_metadata()
+            ),
+            Err(DatasetRefreshError::InvalidUtf8 {
+                family: SourceFileKind::Ipv4
+            })
+        );
+    }
+
+    #[test]
+    fn refresh_pipeline_rejects_bad_digest_provider_output() {
+        let mut source = fake_source(b"192.0.2.0/24\n", b"2001:db8::/32\n");
+        let hasher = FakeHasher {
+            output: "not-a-sha256".into(),
+        };
+        let mut store = MemoryStore::default();
+
+        assert_eq!(
+            refresh_ipdeny_dataset(&mut source, &hasher, &mut store, build_metadata()),
+            Err(DatasetRefreshError::InvalidDigestOutput)
+        );
+        assert!(store.current.is_none());
+    }
+
+    #[test]
+    fn refresh_pipeline_rejects_overlaps_before_storage() {
+        let mut source = fake_source(
+            b"192.0.2.0/24\n",
+            b"192.0.2.0/25\n2001:db8::/32\n",
+        );
+        let mut store = MemoryStore::default();
+
+        assert!(matches!(
+            refresh_ipdeny_dataset(
+                &mut source,
+                &fake_hasher(),
+                &mut store,
+                build_metadata()
+            ),
+            Err(DatasetRefreshError::UnexpectedOverlaps(_))
+        ));
+        assert!(store.current.is_none());
+    }
+
+    #[test]
+    fn refresh_pipeline_preserves_store_when_fetch_fails() {
+        let previous = CidrDataset::parse(VALID).unwrap();
+        let mut store = MemoryStore {
+            current: Some(previous.clone()),
+            fail_writes: false,
+        };
+        let mut source = FakeSource {
+            responses: VecDeque::from([Err("network timeout")]),
+            requested_urls: Vec::new(),
+        };
+
+        assert_eq!(
+            refresh_ipdeny_dataset(
+                &mut source,
+                &fake_hasher(),
+                &mut store,
+                build_metadata()
+            ),
+            Err(DatasetRefreshError::Fetch {
+                family: SourceFileKind::Ipv4,
+                error: "network timeout"
+            })
+        );
+        assert_eq!(store.current, Some(previous));
+    }
+
+    #[test]
+    fn refresh_pipeline_rejects_invalid_build_metadata() {
+        let mut source = fake_source(b"192.0.2.0/24\n", b"2001:db8::/32\n");
+        let mut store = MemoryStore::default();
+        let invalid = DatasetBuildMetadata {
+            version: "bad version".into(),
+            retrieved_at: "2026-12-19T13:00:00Z".into(),
+        };
+
+        assert_eq!(
+            refresh_ipdeny_dataset(&mut source, &fake_hasher(), &mut store, invalid),
+            Err(DatasetRefreshError::InvalidBuildMetadata)
+        );
+        assert!(source.requested_urls.is_empty());
     }
 
     #[test]
