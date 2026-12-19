@@ -487,17 +487,12 @@ fn required(value: Option<String>, key: &'static str) -> Result<String, DatasetP
 }
 
 fn validate_metadata(metadata: &DatasetMetadata) -> Result<(), DatasetParseError> {
-    if metadata.country_code.len() != 2
-        || !metadata
-            .country_code
-            .bytes()
-            .all(|byte| byte.is_ascii_uppercase())
-    {
+    if metadata.country_code != "IR" {
         return Err(DatasetParseError::InvalidCountryCode);
     }
 
-    if !metadata.source_ipv4_url.starts_with("https://www.ipdeny.com/")
-        || !metadata.source_ipv6_url.starts_with("https://www.ipdeny.com/")
+    if metadata.source_ipv4_url != IPDENY_IPV4_URL
+        || metadata.source_ipv6_url != IPDENY_IPV6_URL
     {
         return Err(DatasetParseError::InvalidSourceUrl);
     }
