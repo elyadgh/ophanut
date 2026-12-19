@@ -12,7 +12,7 @@
 - Alpha A2 CIDR dataset parser/source foundation merged in PR #7 (squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`).
 - Current known state: Phase 1 — product requirements and networking-engine evaluation; Alpha A2 parser/source foundation and refresh orchestration are merged.
 - Latest verified implementation main SHA: `66773dfdc3afbab5b6c98ba3033edca94a767482` (PR #9).
-- Latest verified main CI: GitHub Actions run `50500734469`, completed successfully. Formatting, all 49 Rust tests, and Clippy all passed.
+- Latest verified core CI for implementation SHA `66773df`: GitHub Actions run `50500734469`, completed successfully. Formatting, all 49 Rust tests, and Clippy all passed.
 - PR #6 is merged. PR #7 (Iranian CIDR dataset foundation) is merged via `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`; PR #9 (refresh orchestration) is merged via `66773dfdc3afbab5b6c98ba3033edca94a767482`. Post-merge CI run `50500734469` passed formatting, all 49 tests, and Clippy. PR #5 architecture documentation remains a separate draft PR.
 - Product is **not a usable VPN client yet**. No tunnel or platform app exists.
 
