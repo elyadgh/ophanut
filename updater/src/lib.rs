@@ -187,12 +187,34 @@ pub fn refresh_once(
     store_root: impl Into<PathBuf>,
     build: DatasetBuildMetadata,
 ) -> Result<CidrDataset, DatasetRefreshError<HttpSourceError, FileStoreError>> {
+    let store_root = store_root.into();
+    fs::create_dir_all(&store_root).map_err(|error| DatasetRefreshError::Fetch {
+        family: ophanut_core::ip_dataset::SourceFileKind::Ipv4,
+        error: HttpSourceError::Read(error),
+    })?;
+    let refresh_lock = OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .read(true)
+        .write(true)
+        .open(store_root.join(".refresh.lock"))
+        .map_err(|error| DatasetRefreshError::Fetch {
+            family: ophanut_core::ip_dataset::SourceFileKind::Ipv4,
+            error: HttpSourceError::Read(error),
+        })?;
+    FileExt::lock_exclusive(&refresh_lock).map_err(|error| DatasetRefreshError::Fetch {
+        family: ophanut_core::ip_dataset::SourceFileKind::Ipv4,
+        error: HttpSourceError::Read(error),
+    })?;
+
     let mut source = HttpIpdenySource::new().map_err(|error| DatasetRefreshError::Fetch {
         family: ophanut_core::ip_dataset::SourceFileKind::Ipv4,
         error: HttpSourceError::Client(error),
     })?;
     let mut store = FileDatasetStore::new(store_root);
-    refresh_ipdeny_dataset(&mut source, &RealSha256, &mut store, build)
+    let result = refresh_ipdeny_dataset(&mut source, &RealSha256, &mut store, build);
+    let _ = FileExt::unlock(&refresh_lock);
+    result
 }
 
 impl FileDatasetStore {
