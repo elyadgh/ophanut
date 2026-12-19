@@ -9,9 +9,9 @@
 - Platforms: Android and Windows
 - Project type: independent VPN/networking client; not a fork.
 - Smart Router policy core merged to main in PR #6 (squash commit `049f75f85f25d003301718dea12555b443a301d7`).
-- Current known state: Phase 1 — product requirements and networking-engine evaluation; Alpha A2 dataset foundation is in PR #7.
+- Current known state: Phase 1 — product requirements and networking-engine evaluation; Alpha A2 parser/source foundation is merged.
 - Latest verified main CI for that SHA: GitHub Actions run `50341696167`, completed successfully. Formatting, Rust unit tests, and Clippy all passed.
-- PR #6 is merged. PR #7 (Iranian CIDR dataset foundation) is open; head `260c3a546dbd110f72d7a8b841e7adc22db3ee63`, CI run `50498639157` passed. PR #5 architecture documentation remains a separate draft PR.
+- PR #6 is merged. PR #7 (Iranian CIDR dataset foundation) is merged via `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`; post-merge CI run `50498844276` passed. PR #5 architecture documentation remains a separate draft PR.
 - Product is **not a usable VPN client yet**. No tunnel or platform app exists.
 
 This snapshot is historical once main advances. Start every session by checking the actual latest main SHA, open PRs, and CI.
@@ -39,7 +39,7 @@ Distribution preference clarified by the owner:
 
 ### Rust core
 - `core/Cargo.toml`: package `ophanut-core`, version `0.1.0`, edition 2021, Apache-2.0.
-- `core/src/lib.rs`: platform-neutral domain primitives and exported `smart_router` module (plus `ip_dataset` in PR #7):
+- `core/src/lib.rs`: platform-neutral domain primitives and exported `smart_router` and `ip_dataset` modules:
   - `Platform`, `Protocol`, `Transport`, `ConnectionState`
   - guarded connection state transitions
   - `ConnectionProfile` and basic blank-ID/name validation
@@ -60,13 +60,13 @@ For Smart Router PR #6 head, workflow run `50484105110` completed successfully:
 - `cargo test --manifest-path core/Cargo.toml`
 - `cargo clippy --manifest-path core/Cargo.toml --all-targets -- -D warnings`
 
-PR #6 passed formatting, all 18 Rust tests (including 11 Smart Router tests), and Clippy. PR #7 head passed formatting, all 33 tests, and Clippy with warnings denied (run `50498639157`). These checks validate the Rust core only; they do not mean Android/Windows builds or VPN integration have been tested.
+PR #6 passed formatting, all 18 Rust tests (including 11 Smart Router tests), and Clippy. PR #7 and its merge to main passed formatting, all 33 tests, and Clippy with warnings denied (post-merge run `50498844276`). These checks validate the Rust core only; they do not mean Android/Windows builds or VPN integration have been tested.
 
 ### Smart Router policy core now present
 - `core/src/smart_router.rs`: IPv4/IPv6 CIDR, domain suffix, app-ID rules, Direct/Proxy/Block actions, explicit defaults, deterministic priority, and validation.
 - This is not a system router. OS route installation, TUN integration, DNS enforcement, fail-closed protection, and app UI remain unimplemented.
 
-### CIDR dataset foundation proposed in PR #7
+### CIDR dataset foundation merged in PR #7
 - `core/src/ip_dataset.rs`: versioned v1 dataset envelope, metadata checks, IPv4/IPv6 CIDR parsing and canonicalization, duplicate counting, bounded overlap examples, size/line limits, and a `DatasetStore::replace_atomically` boundary.
 - `docs/data-sources/README.md` documents IPdeny IPv4/IPv6 sources, terms, attribution, redistribution notice, fair-use limits, and the updater contract; `IPdeny-Copyrights.txt` is preserved.
 - No live data is bundled. No downloader, SHA-256 implementation, scheduler, concrete durable storage, or actual OS routing exists yet.
@@ -111,7 +111,7 @@ No engine has been selected or integrated. The owner's non-commercial intent mea
 Follow `docs/NEXT_TASK.md`. In short:
 
 1. Inspect latest main, PRs, workflow runs, and repository tree.
-2. Finish Alpha A2 after PR #7: implement the bounded HTTPS updater, verify SHA-256 before parsing, validate the full live IPv4/IPv6 lists, implement concrete atomic storage, and test last-known-good retention. Then proceed to exact-version engine audits. Do not claim A2 complete from the parser alone.
+2. Finish Alpha A2: implement the bounded HTTPS updater, verify SHA-256 before parsing, validate the full live IPv4/IPv6 lists, implement concrete atomic storage, and test last-known-good retention. Then proceed to exact-version engine audits. Do not claim A2 complete from the parser alone.
 3. Check supported protocol/transport requirements against the owner's intended server profiles; record unknowns instead of guessing.
 4. Compare engine lifecycle interfaces, Android VpnService/TUN handoff, Windows TUN/route handling, process supervision, readiness, cancellation, cleanup, and packaging.
 5. Create/update an ADR with a justified engine recommendation. Do not bundle or copy engine source before the ADR and compliance review.
