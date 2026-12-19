@@ -25,9 +25,9 @@ pub struct DatasetMetadata {
     pub source_ipv6_url: String,
     pub source_license: String,
     pub retrieved_at: String,
-    /// SHA-256 of the exact IPv4 bytes, one newline byte, then IPv6 bytes.
-    /// It is a content identity/read-back integrity value, not a signature or
-    /// proof of upstream origin.
+    /// SHA-256 of canonical CIDR lines in input order, newline-separated
+    /// without a trailing newline. It is a content identity/read-back
+    /// integrity value, not a signature or proof of upstream origin.
     pub source_sha256: String,
 }
 
@@ -253,8 +253,8 @@ pub trait DatasetSource {
 }
 
 /// Platform adapters provide a reviewed SHA-256 implementation. The core
-/// orchestrator records the digest of the exact combined source bytes; this
-/// is an integrity identifier, not a signature or proof of upstream origin.
+/// orchestrator records the digest of the normalized canonical CIDR payload;
+/// this is an integrity identifier, not a signature or proof of origin.
 pub trait Sha256Provider {
     fn sha256_hex(&self, payload: &[u8]) -> String;
 }
