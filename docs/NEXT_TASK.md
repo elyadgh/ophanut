@@ -1,56 +1,48 @@
 # Next task — complete Alpha A2: Iranian CIDR data updater
 
-This file is the actionable queue for the next AI/developer session. Update it when the task changes; do not leave stale completed steps unchecked.
-
 ## Objective
 
-Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The parser/source documentation are merged in PR #7, and refresh orchestration is merged in PR #9 (squash commit `66773dfdc3afbab5b6c98ba3033edca94a767482`). The remaining work is a concrete HTTP adapter, a real SHA-256 provider, durable atomic storage, and full-source validation.
+Finish the source-to-storage path for the Iranian IPv4 and IPv6 CIDR datasets. The parser/source foundation is merged in PR #7 and the refresh orchestration is merged in PR #9. Concrete adapters are authored in the active feature branch under `updater/`; PR #11 CI run `50520975401` passed formatting, 49 core tests, 9 updater tests, and Clippy for both crates. Merge and live-source/platform durability validation remain.
 
-## Current verified foundation
+## Current foundation
 
-- Source: IPdeny IPv4 and IPv6 Iran zone files.
-- Source and redistribution terms are documented in `docs/data-sources/README.md`.
-- The required upstream copyright notice is preserved in `docs/data-sources/IPdeny-Copyrights.txt`.
-- Core parser and atomic-store boundary are in main via PR #7, squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`.
-- Post-merge CI run `50498844276` passed formatting, 33 tests, and Clippy.
-- The parser validates the SHA-256 field format only. The refresh orchestrator computes a digest through an injected provider over normalized canonical CIDR lines; there is no concrete SHA-256 implementation yet, and this is not an upstream signature or source-authentication mechanism.
-- PR #9 merged source/digest/store ports and validates response metadata, exact requested URLs, address family, overlaps, and storage handoff; post-merge CI run `50500734469` passed formatting, 49 tests, and Clippy.
-- No actual live dataset is bundled, no concrete HTTP client or SHA-256 implementation exists, and no durable storage adapter exists yet.
+- IPdeny IPv4: `https://www.ipdeny.com/ipblocks/data/countries/ir.zone`
+- IPdeny IPv6: `https://www.ipdeny.com/ipv6/ipaddresses/blocks/ir.zone`
+- Core parser and `DatasetStore` boundary: PR #7, squash `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`.
+- Refresh orchestration: PR #9, squash `66773dfdc3afbab5b6c98ba3033edca94a767482`.
+- Latest main core CI after PR #9: run `50500734469`, 49 Rust tests, formatting, and Clippy passed.
+- Active branch `feat/alpha-a2-concrete-updater-adapters` adds:
+  - pinned HTTPS IPdeny fetcher with redirects disabled, connect/total timeouts, streaming byte cap, and 500 ms minimum spacing;
+  - RustCrypto SHA-256 implementation;
+  - immutable versioned filesystem snapshots with inter-process locking, read-back digest/parser verification, monotonic version checks, and retention of older snapshots;
+  - corruption fallback and unit tests.
+- No live IPdeny dataset has been fetched or accepted yet. No scheduled updater, Android/Windows app integration, OS routing, or working VPN exists.
 
 ## Work sequence
 
-1. Refresh latest main, open PRs, and CI before editing.
-2. Implement a concrete HTTP adapter outside `ophanut-core`:
-   - HTTPS only; reject redirects that change either requested URL.
-   - Strict connect/read deadlines and streaming response caps (4 MiB per source file).
-   - Fetch IPv4 and IPv6 source files independently and enforce HTTP 200 plus text/plain.
-   - Normalize each source prefix to canonical CIDR notation, preserve duplicates, concatenate IPv4 lines then one newline then IPv6 lines (no trailing newline), and compute SHA-256 over this normalized payload. Store the payload and digest for read-back integrity; do not describe it as upstream authentication.
-   - Supply UTC retrieval time, a monotonic dataset version, and source attribution.
-3. Provide a reviewed SHA-256 implementation and concrete durable atomic storage:
-   - Write a candidate to a new temporary file.
-   - Flush and read it back; verify the stored bytes against the recorded digest.
-   - Atomically swap the active snapshot only after validation.
-   - Preserve the previous last-known-good snapshot on every failure path.
-4. Validate the full current source lists:
-   - Parse every IPv4 and IPv6 prefix.
-   - Record line/prefix counts, canonicalization changes, duplicates, and overlap report.
-   - Reject unexpected overlaps or material count regressions unless reviewed.
-5. Add failure-injection tests for HTTP errors, timeout, redirect/path change, oversized response, invalid content type/UTF-8, bad digest output, malformed CIDR, wrong family, unexpected overlaps, disk-full/write failure, and interrupted replacement.
-6. Update source metadata, project status, roadmap, and handoff; merge only after review and green CI.
+1. Merge PR #11 after final review; its CI run `50520975401` passed formatting, 49 core tests, 9 updater tests, and Clippy for both crates. Review the PR diff for URL pinning, redirect behavior, byte caps, locking, version monotonicity, and snapshot recovery.
+2. Validate the full live IPv4 and IPv6 source lists in a controlled run. Respect IPdeny's 0.5–1 second spacing and download limits. Record raw line counts, accepted prefix counts, duplicates, canonicalization changes, and overlap details.
+3. Compare the live result with the current accepted dataset (if any). Do not silently accept unexpected overlaps, empty data, or material count regressions.
+4. Add Windows and Android persistence integration tests. The current generic filesystem adapter uses same-directory immutable-file rename; directory fsync is best-effort on Unix and not portable through the standard library on Windows. Do not claim power-loss durability parity until tested on target filesystems.
+5. Add failure-injection coverage for transport timeout/redirect, oversized response, invalid content type/UTF-8, malformed CIDR, wrong family, unexpected overlaps, disk-full/write failure, corrupted snapshots, and interrupted publication.
+6. Only after these acceptance checks, mark A2 complete and move to the exact-version networking-engine audit.
+
+## Storage and digest invariants
+
+- SHA-256 is calculated over normalized canonical CIDR lines in source order: IPv4 lines, one newline separator, then IPv6 lines, with no trailing newline.
+- SHA-256 is a content-integrity identifier, not an upstream signature or source-authentication mechanism.
+- Never replace a valid snapshot with an empty, guessed, partial, or unverified dataset.
+- If no valid snapshot exists, routing must use the explicit safe default (Proxy or Block), never silently Direct.
+- Older immutable snapshots are retained; a corrupt newest snapshot must not prevent loading the previous valid one.
 
 ## After A2
 
 Resume the engine audit:
-- sing-box and Xray-core first, exact tags and immutable commit SHAs;
-- exact-version license/dependency/provenance/security/platform-lifecycle audit;
+- sing-box and Xray-core first, using exact tags and immutable commit SHAs;
+- exact-version license, dependency, provenance, security, and platform-lifecycle audit;
 - Mihomo only after resolving its license metadata discrepancy;
 - record the recommendation in an ADR before integrating any engine source or binary.
 
-## Safety and scope boundaries
+## Scope boundary
 
-- The core parser is pure. The refresh orchestrator uses injected ports; it does not own a concrete HTTP client or filesystem implementation.
-- A syntactically valid SHA-256 string is not a verified digest; a computed digest is not an upstream signature.
-- IP allocation country is not guaranteed physical or operational geolocation.
-- Never replace a valid dataset with an empty, guessed, partially downloaded, or unverified dataset.
-- If no valid dataset exists, routing must use the explicit safe default (Proxy or Block), never silently Direct.
-- This work does not implement OS routing, TUN, DNS enforcement, fail-closed protection, or a usable VPN client.
+This work does not implement OS routing, TUN, DNS enforcement, fail-closed protection, or a usable VPN client.

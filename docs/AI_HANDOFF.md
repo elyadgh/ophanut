@@ -71,8 +71,8 @@ PR #6 passed formatting, all 18 Rust tests (including 11 Smart Router tests), an
 ### CIDR dataset foundation merged in PR #7
 - `core/src/ip_dataset.rs`: versioned v1 dataset envelope, separate IPv4/IPv6 source metadata, parsing/canonicalization, duplicate and overlap reporting, size/line limits, `DatasetStore`, injected `DatasetSource`/`Sha256Provider` interfaces, and `refresh_ipdeny_dataset` orchestration.
 - `docs/data-sources/README.md` documents IPdeny IPv4/IPv6 sources, terms, attribution, redistribution notice, fair-use limits, and the updater contract; `IPdeny-Copyrights.txt` is preserved.
-- The refresh pipeline checks HTTP status, text/plain content type, exact requested final URL, per-file size, UTF-8, expected address family, digest output shape, and overlap policy before storage. The actual transport, SHA-256 implementation, and durable store are adapter responsibilities and are not yet present.
-- No live data is bundled. No downloader, SHA-256 implementation, scheduler, concrete durable storage, or actual OS routing exists yet.
+- The refresh pipeline checks HTTP status, text/plain content type, exact requested final URL, per-file size, UTF-8, expected address family, digest output shape, and overlap policy before storage. Concrete transport, SHA-256, and filesystem snapshot adapters are now authored in the `updater/` crate on the active feature branch; PR #11 CI run `50520975401` passed formatting, 49 core tests, 9 updater tests, and Clippy for both crates; merge is pending.
+- No live data is bundled. Concrete downloader, SHA-256, and filesystem snapshot adapters are authored on the active `feat/alpha-a2-concrete-updater-adapters` branch but are not yet CI-validated or merged. No scheduler or actual OS routing exists.
 
 ## 4. What does NOT exist
 
@@ -114,7 +114,7 @@ No engine has been selected or integrated. The owner's non-commercial intent mea
 Follow `docs/NEXT_TASK.md`. In short:
 
 1. Inspect latest main, PRs, workflow runs, and repository tree.
-2. Finish Alpha A2: implement a concrete bounded HTTPS adapter, provide a real SHA-256 implementation and durable atomic store, validate the full live IPv4/IPv6 lists, and test last-known-good retention. Then proceed to exact-version engine audits. Do not claim A2 complete from orchestration alone.
+2. Finish Alpha A2: merge the CI-validated `updater/` crate, perform a controlled live IPv4/IPv6 dataset validation, and test Windows/Android persistence behavior before claiming cross-platform durability. Then proceed to exact-version engine audits. Do not claim A2 complete from orchestration alone.
 3. Check supported protocol/transport requirements against the owner's intended server profiles; record unknowns instead of guessing.
 4. Compare engine lifecycle interfaces, Android VpnService/TUN handoff, Windows TUN/route handling, process supervision, readiness, cancellation, cleanup, and packaging.
 5. Create/update an ADR with a justified engine recommendation. Do not bundle or copy engine source before the ADR and compliance review.

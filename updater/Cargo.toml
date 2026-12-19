@@ -1,0 +1,15 @@
+[package]
+name = "ophanut-updater"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Concrete IPdeny dataset updater adapters for OPHANUT"
+
+[dependencies]
+fs2 = "0.4"
+ophanut-core = { path = "../core" }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
+sha2 = "0.10"
+
+[dev-dependencies]
+tempfile = "3"

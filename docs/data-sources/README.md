@@ -54,7 +54,7 @@ The parser:
 - reports overlapping prefixes with bounded examples;
 - does not silently remove overlapping-but-not-identical ranges.
 
-The parser and refresh orchestrator are platform-neutral. The parser is pure; the orchestrator uses injected DatasetSource, Sha256Provider, and DatasetStore interfaces. It performs no concrete network request or file write. Platform adapters must implement TLS, exact-URL redirect rejection, connect/read deadlines, streaming response limits, a real SHA-256 provider, and atomic durable storage.
+The parser and refresh orchestrator are platform-neutral. The concrete adapters now live in the separate `updater/` crate, keeping `ophanut-core` free of network and filesystem dependencies. `HttpIpdenySource` pins the two exact HTTPS URLs, disables redirects, uses 10-second connect and 30-second total request timeouts, enforces a streaming response cap, and waits at least 500 ms between completed downloads. `RealSha256` computes the canonical payload digest. `FileDatasetStore` writes immutable versioned snapshots under an inter-process lock, verifies the digest and parser round-trip before publication, and retains prior snapshots. The one-shot `refresh_once` entry point also serializes refresh attempts across processes sharing the same store directory. See `updater/README.md` for the exact recovery model and platform durability caveats.
 
 ## Refresh and last-known-good contract
 
@@ -72,7 +72,7 @@ A platform updater must:
 10. Retain the previous last-known-good dataset if any fetch, validation, or persistence step fails.
 11. Never fall back to an empty or guessed list. If no valid dataset exists, routing must remain on the explicitly configured safe default (Proxy or Block), not Direct.
 
-DatasetSource, Sha256Provider, and DatasetStore are the core boundaries for this contract. The refresh orchestrator is implemented, but a concrete HTTP client, real SHA-256 provider, filesystem/Android/Windows storage implementation, and scheduled updater are not yet implemented.
+DatasetSource, Sha256Provider, and DatasetStore are the core boundaries for this contract. The concrete HTTP, SHA-256, and filesystem adapters are implemented in `updater/`; no live source-data run, scheduled updater, Android/Windows app integration, or OS routing is implemented yet.
 
 ## Data freshness and limitations
 
