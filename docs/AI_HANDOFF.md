@@ -8,10 +8,10 @@
 - Product: OPHANUT
 - Platforms: Android and Windows
 - Project type: independent VPN/networking client; not a fork.
-- Last verified main commit when this handoff was authored: `6dd3a097cea1c4654afc59f406c1442ddd6331e7`
+- Smart Router policy core merged to main in PR #6 (squash commit `049f75f85f25d003301718dea12555b443a301d7`).
 - Current known state: Phase 1 — product requirements and networking-engine evaluation.
 - Latest verified main CI for that SHA: GitHub Actions run `50341696167`, completed successfully. Formatting, Rust unit tests, and Clippy all passed.
-- Open PRs at snapshot time: none.
+- PR #6 is merged; PR #5 architecture documentation status must be checked live.
 - Product is **not a usable VPN client yet**. No tunnel or platform app exists.
 
 This snapshot is historical once main advances. Start every session by checking the actual latest main SHA, open PRs, and CI.
@@ -39,13 +39,13 @@ Distribution preference clarified by the owner:
 
 ### Rust core
 - `core/Cargo.toml`: package `ophanut-core`, version `0.1.0`, edition 2021, Apache-2.0.
-- `core/src/lib.rs`: platform-neutral domain primitives:
+- `core/src/lib.rs`: platform-neutral domain primitives and exported `smart_router` module:
   - `Platform`, `Protocol`, `Transport`, `ConnectionState`
   - guarded connection state transitions
   - `ConnectionProfile` and basic blank-ID/name validation
   - `LatencyMeasurement`, `TrafficCounters`, `CandidateScore`
   - deterministic `compare_candidates`
-  - 7 unit tests
+  - 7 original core tests
 - `.github/workflows/core-ci.yml`: stable Rust CI for fmt, test, and Clippy.
 
 ### Documentation
@@ -55,12 +55,16 @@ Distribution preference clarified by the owner:
 - Decisions in `docs/decisions/`.
 
 ### Verified quality gate
-For main SHA `6dd3a097cea1c4654afc59f406c1442ddd6331e7`, workflow run `50341696167` completed successfully:
+For Smart Router PR #6 head, workflow run `50484105110` completed successfully:
 - `cargo fmt --manifest-path core/Cargo.toml -- --check`
 - `cargo test --manifest-path core/Cargo.toml`
 - `cargo clippy --manifest-path core/Cargo.toml --all-targets -- -D warnings`
 
-The CI result confirms the current small Rust core only. It does not mean Android/Windows builds or VPN integration have been tested.
+The run passed formatting, all 18 Rust tests (including 11 Smart Router tests), and Clippy with warnings denied. It validates the Rust policy core only; it does not mean Android/Windows builds or VPN integration have been tested.
+
+### Smart Router policy core now present
+- `core/src/smart_router.rs`: IPv4/IPv6 CIDR, domain suffix, app-ID rules, Direct/Proxy/Block actions, explicit defaults, deterministic priority, and validation.
+- This is not a system router. IP dataset ingestion, OS route installation, TUN integration, DNS enforcement, fail-closed protection, and app UI remain unimplemented.
 
 ## 4. What does NOT exist
 
@@ -102,7 +106,7 @@ No engine has been selected or integrated. The owner's non-commercial intent mea
 Follow `docs/NEXT_TASK.md`. In short:
 
 1. Inspect latest main, PRs, workflow runs, and repository tree.
-2. Complete a source-backed, exact-version audit of sing-box and Xray-core first (Mihomo only after resolving its license discrepancy). Do not rely on repository badges or the preliminary comparison alone.
+2. Continue Alpha A2: define and implement a versioned, source-attributed Iranian CIDR dataset with validation and last-known-good replacement. Then proceed to the exact-version audit of sing-box and Xray-core (Mihomo only after resolving its license discrepancy). Do not rely on repository badges or the preliminary comparison alone.
 3. Check supported protocol/transport requirements against the owner's intended server profiles; record unknowns instead of guessing.
 4. Compare engine lifecycle interfaces, Android VpnService/TUN handoff, Windows TUN/route handling, process supervision, readiness, cancellation, cleanup, and packaging.
 5. Create/update an ADR with a justified engine recommendation. Do not bundle or copy engine source before the ADR and compliance review.
