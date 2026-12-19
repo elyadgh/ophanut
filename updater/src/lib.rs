@@ -6,9 +6,9 @@
 
 use fs2::FileExt;
 use ophanut_core::ip_dataset::{
-    refresh_ipdeny_dataset, CidrDataset, DatasetBuildMetadata, DatasetRefreshError,
-    DatasetSource, DatasetSourceResponse, DatasetStore, IPDENY_IPV4_URL, IPDENY_IPV6_URL,
-    MAX_DATASET_BYTES, Sha256Provider, DATASET_HEADER,
+    refresh_ipdeny_dataset, CidrDataset, DatasetBuildMetadata, DatasetRefreshError, DatasetSource,
+    DatasetSourceResponse, DatasetStore, Sha256Provider, DATASET_HEADER, IPDENY_IPV4_URL,
+    IPDENY_IPV6_URL, MAX_DATASET_BYTES,
 };
 use reqwest::blocking::Client;
 use reqwest::header::{ACCEPT, CONTENT_TYPE};
@@ -89,12 +89,15 @@ impl HttpIpdenySource {
             .unwrap_or_default()
             .to_owned();
 
-        if response.content_length().is_some_and(|length| length > max_bytes as u64) {
+        if response
+            .content_length()
+            .is_some_and(|length| length > max_bytes as u64)
+        {
             return Err(HttpSourceError::BodyTooLarge);
         }
 
-        let body = read_limited(&mut response, max_bytes)
-            .map_err(HttpSourceError::from_response_read)?;
+        let body =
+            read_limited(&mut response, max_bytes).map_err(HttpSourceError::from_response_read)?;
 
         Ok(DatasetSourceResponse {
             final_url,
@@ -133,7 +136,10 @@ fn read_limited(reader: &mut impl Read, max_bytes: usize) -> io::Result<Vec<u8>>
     let mut body = Vec::with_capacity(max_bytes.min(64 * 1024));
     reader.take(limit).read_to_end(&mut body)?;
     if body.len() > max_bytes {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, "response body exceeds limit"));
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "response body exceeds limit",
+        ));
     }
     Ok(body)
 }
@@ -149,7 +155,10 @@ impl Sha256Provider for RealSha256 {
 
 #[derive(Debug)]
 pub enum FileStoreError {
-    Io { operation: &'static str, source: io::Error },
+    Io {
+        operation: &'static str,
+        source: io::Error,
+    },
     InvalidCandidate,
     DigestMismatch,
     CorruptSnapshot,
@@ -281,9 +290,12 @@ impl FileDatasetStore {
         let target = self.root.join(snapshot_filename(version));
 
         if target.exists() {
-            let existing = read_and_verify_snapshot(&target)
-                .map_err(|_| FileStoreError::CorruptSnapshot)?;
-            if existing.metadata.source_sha256.eq_ignore_ascii_case(&candidate.metadata.source_sha256)
+            let existing =
+                read_and_verify_snapshot(&target).map_err(|_| FileStoreError::CorruptSnapshot)?;
+            if existing
+                .metadata
+                .source_sha256
+                .eq_ignore_ascii_case(&candidate.metadata.source_sha256)
                 && existing.source_payload == candidate.source_payload
             {
                 return Ok(());
@@ -304,10 +316,9 @@ impl FileDatasetStore {
         }
 
         let sequence = TEMP_SEQUENCE.fetch_add(1, Ordering::Relaxed);
-        let temp_path = self.root.join(format!(
-            ".tmp-{version}-{}-{sequence}",
-            std::process::id()
-        ));
+        let temp_path = self
+            .root
+            .join(format!(".tmp-{version}-{}-{sequence}", std::process::id()));
 
         let write_result = (|| {
             let mut file = OpenOptions::new()
@@ -352,9 +363,10 @@ fn snapshot_version(filename: &str) -> Option<&str> {
         || bytes[8] != b'T'
         || bytes[15] != b'Z'
         || bytes[16] != b'-'
-        || !bytes.iter().enumerate().all(|(index, byte)| {
-            matches!(index, 8 | 15 | 16) || byte.is_ascii_digit()
-        })
+        || !bytes
+            .iter()
+            .enumerate()
+            .all(|(index, byte)| matches!(index, 8 | 15 | 16) || byte.is_ascii_digit())
     {
         return None;
     }
@@ -379,8 +391,7 @@ fn render_envelope(dataset: &CidrDataset) -> Result<String, FileStoreError> {
 }
 
 fn read_and_verify_snapshot(path: &Path) -> Result<CidrDataset, FileStoreError> {
-    let file = File::open(path)
-        .map_err(|error| FileStoreError::io("open snapshot", error))?;
+    let file = File::open(path).map_err(|error| FileStoreError::io("open snapshot", error))?;
     let mut bytes = Vec::new();
     file.take((MAX_DATASET_BYTES as u64).saturating_add(1))
         .read_to_end(&mut bytes)
@@ -437,7 +448,10 @@ mod tests {
     #[test]
     fn bounded_reader_rejects_body_over_limit() {
         let mut input = Cursor::new(b"12345");
-        assert_eq!(read_limited(&mut input, 4).unwrap_err().kind(), io::ErrorKind::InvalidData);
+        assert_eq!(
+            read_limited(&mut input, 4).unwrap_err().kind(),
+            io::ErrorKind::InvalidData
+        );
     }
 
     #[test]
@@ -497,7 +511,9 @@ mod tests {
         let first = candidate("20261219T130000Z-000001", "192.0.2.0/24\n2001:db8::/32");
         store.replace_atomically(first).unwrap();
 
-        let path = directory.path().join(snapshot_filename("20261219T130000Z-000001"));
+        let path = directory
+            .path()
+            .join(snapshot_filename("20261219T130000Z-000001"));
         fs::write(path, b"corrupted").unwrap();
 
         assert!(matches!(
@@ -515,7 +531,9 @@ mod tests {
         store.replace_atomically(first.clone()).unwrap();
         store.replace_atomically(second).unwrap();
 
-        let latest_path = directory.path().join(snapshot_filename("20261219T130000Z-000002"));
+        let latest_path = directory
+            .path()
+            .join(snapshot_filename("20261219T130000Z-000002"));
         fs::write(latest_path, b"corrupted").unwrap();
 
         assert_eq!(store.load_latest().unwrap(), Some(first));
