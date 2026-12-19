@@ -55,6 +55,7 @@ pub enum DatasetParseError {
     TooManyPrefixLines,
     MissingOrInvalidHeader,
     UnsupportedMetadataKey(String),
+    DuplicateMetadataKey(String),
     MissingMetadata(&'static str),
     InvalidCountryCode,
     InvalidSourceUrl,
@@ -102,6 +103,7 @@ impl CidrDataset {
         let mut source_license = None;
         let mut retrieved_at = None;
         let mut source_sha256 = None;
+        let mut seen_metadata = BTreeSet::new();
         let mut prefixes = Vec::new();
         let mut unique = BTreeSet::new();
         let mut duplicate_count = 0usize;
@@ -118,7 +120,11 @@ impl CidrDataset {
                 let comment = comment.trim();
                 if let Some((key, value)) = comment.split_once('=') {
                     let value = value.trim().to_owned();
-                    match key.trim() {
+                    let key = key.trim();
+                    if !seen_metadata.insert(key.to_owned()) {
+                        return Err(DatasetParseError::DuplicateMetadataKey(key.to_owned()));
+                    }
+                    match key {
                         "version" => version = Some(value),
                         "country" => country_code = Some(value),
                         "source_url" => source_url = Some(value),
@@ -252,19 +258,40 @@ fn validate_metadata(metadata: &DatasetMetadata) -> Result<(), DatasetParseError
 
 fn is_utc_timestamp(value: &str) -> bool {
     let bytes = value.as_bytes();
-    bytes.len() == 20
-        && bytes[4] == b'-'
-        && bytes[7] == b'-'
-        && bytes[10] == b'T'
-        && bytes[13] == b':'
-        && bytes[16] == b':'
-        && bytes[19] == b'Z'
-        && bytes
-            .iter()
-            .enumerate()
-            .all(|(index, byte)| {
-                matches!(index, 4 | 7 | 10 | 13 | 16 | 19) || byte.is_ascii_digit()
-            })
+    if bytes.len() != 20
+        || bytes[4] != b'-'
+        || bytes[7] != b'-'
+        || bytes[10] != b'T'
+        || bytes[13] != b':'
+        || bytes[16] != b':'
+        || bytes[19] != b'Z'
+        || !bytes.iter().enumerate().all(|(index, byte)| {
+            matches!(index, 4 | 7 | 10 | 13 | 16 | 19) || byte.is_ascii_digit()
+        })
+    {
+        return false;
+    }
+
+    let Ok(year) = value[0..4].parse::<u32>() else { return false };
+    let Ok(month) = value[5..7].parse::<u32>() else { return false };
+    let Ok(day) = value[8..10].parse::<u32>() else { return false };
+    let Ok(hour) = value[11..13].parse::<u32>() else { return false };
+    let Ok(minute) = value[14..16].parse::<u32>() else { return false };
+    let Ok(second) = value[17..19].parse::<u32>() else { return false };
+
+    let leap_year = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days_in_month = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap_year => 29,
+        2 => 28,
+        _ => return false,
+    };
+
+    (1..=days_in_month).contains(&day)
+        && hour <= 23
+        && minute <= 59
+        && second <= 59
 }
 
 fn parse_canonical_cidr(value: &str) -> Result<Option<IpCidr>, CidrError> {
@@ -471,6 +498,27 @@ mod tests {
         assert_eq!(
             CidrDataset::parse(&input),
             Err(DatasetParseError::InvalidSha256)
+        );
+    }
+
+    #[test]
+    fn rejects_duplicate_metadata_keys() {
+        let input = VALID.replace(
+            "# country=IR",
+            "# country=IR\n# country=US",
+        );
+        assert_eq!(
+            CidrDataset::parse(&input),
+            Err(DatasetParseError::DuplicateMetadataKey("country".into()))
+        );
+    }
+
+    #[test]
+    fn rejects_impossible_calendar_timestamp() {
+        let input = VALID.replace("2026-12-19T12:00:00Z", "2026-19-44T12:00:00Z");
+        assert_eq!(
+            CidrDataset::parse(&input),
+            Err(DatasetParseError::InvalidTimestamp)
         );
     }
 
