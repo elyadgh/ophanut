@@ -140,7 +140,7 @@ fn usage_error() -> io::Error {
 #[cfg(test)]
 mod tests {
     use super::{parse_args, Command};
-    use std::path::PathBuf;
+    use std::path::{Path, PathBuf};
 
     fn args(values: &[&str]) -> Vec<String> {
         values.iter().map(|value| (*value).to_owned()).collect()
@@ -157,7 +157,7 @@ mod tests {
     fn status_requires_exactly_one_store_directory() {
         assert!(matches!(
             parse_args(args(&["status", "./data"])).unwrap(),
-            Command::Status { store_root } if store_root == PathBuf::from("./data")
+            Command::Status { store_root } if store_root.as_path() == Path::new("./data")
         ));
         assert!(parse_args(args(&["status"])).is_err());
         assert!(parse_args(args(&["status", "./data", "extra"])).is_err());
@@ -174,7 +174,7 @@ mod tests {
             ]))
             .unwrap(),
             Command::Refresh { store_root, version, retrieved_at }
-                if store_root == PathBuf::from("./data")
+                if store_root.as_path() == Path::new("./data")
                     && version == "20261220T120000Z-000001"
                     && retrieved_at == "2026-12-20T12:00:00Z"
         ));
