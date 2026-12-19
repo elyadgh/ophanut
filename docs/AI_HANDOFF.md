@@ -62,14 +62,14 @@ For Smart Router PR #6 head, workflow run `50484105110` completed successfully:
 - `cargo test --manifest-path core/Cargo.toml`
 - `cargo clippy --manifest-path core/Cargo.toml --all-targets -- -D warnings`
 
-PR #6 passed formatting, all 18 Rust tests (including 11 Smart Router tests), and Clippy. PR #7 and its merge to main passed formatting, all 33 tests, and Clippy with warnings denied (post-merge run `50498844276`). These checks validate the Rust core only; they do not mean Android/Windows builds or VPN integration have been tested.
+PR #6 passed formatting, all 18 Rust tests (including 11 Smart Router tests), and Clippy. PR #7 and its merge to main passed formatting, all 33 tests, and Clippy with warnings denied (post-merge run `50498844276`). PR #9 and its merge to main passed formatting, all 49 tests, and Clippy (post-merge run `50500734469`). These checks validate the Rust core only; they do not mean Android/Windows builds or VPN integration have been tested.
 
 ### Smart Router policy core now present
 - `core/src/smart_router.rs`: IPv4/IPv6 CIDR, domain suffix, app-ID rules, Direct/Proxy/Block actions, explicit defaults, deterministic priority, and validation.
 - This is not a system router. OS route installation, TUN integration, DNS enforcement, fail-closed protection, and app UI remain unimplemented.
 
 ### CIDR dataset foundation merged in PR #7
-- `core/src/ip_dataset.rs`: versioned v1 dataset envelope, separate IPv4/IPv6 source metadata, parsing/canonicalization, duplicate and overlap reporting, size/line limits, `DatasetStore`, plus injected source/digest interfaces and refresh orchestration.
+- `core/src/ip_dataset.rs`: versioned v1 dataset envelope, separate IPv4/IPv6 source metadata, parsing/canonicalization, duplicate and overlap reporting, size/line limits, `DatasetStore`, injected `DatasetSource`/`Sha256Provider` interfaces, and `refresh_ipdeny_dataset` orchestration.
 - `docs/data-sources/README.md` documents IPdeny IPv4/IPv6 sources, terms, attribution, redistribution notice, fair-use limits, and the updater contract; `IPdeny-Copyrights.txt` is preserved.
 - The refresh pipeline checks HTTP status, text/plain content type, exact requested final URL, per-file size, UTF-8, expected address family, digest output shape, and overlap policy before storage. The actual transport, SHA-256 implementation, and durable store are adapter responsibilities and are not yet present.
 - No live data is bundled. No downloader, SHA-256 implementation, scheduler, concrete durable storage, or actual OS routing exists yet.
