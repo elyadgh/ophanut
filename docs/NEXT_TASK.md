@@ -21,10 +21,10 @@ Finish the source-to-storage path for the Iranian IPv4 and IPv6 CIDR datasets. T
 ## Work sequence
 
 1. Validate the full live IPv4 and IPv6 source lists in a controlled run. Respect IPdeny's 0.5–1 second spacing and download limits. Record raw line counts, accepted prefix counts, duplicates, canonicalization changes, and overlap details.
-3. Compare the live result with the current accepted dataset (if any). Do not silently accept unexpected overlaps, empty data, or material count regressions.
-4. Add Windows and Android persistence integration tests. The current generic filesystem adapter uses same-directory immutable-file rename; directory fsync is best-effort on Unix and not portable through the standard library on Windows. Do not claim power-loss durability parity until tested on target filesystems.
-5. Add failure-injection coverage for transport timeout/redirect, oversized response, invalid content type/UTF-8, malformed CIDR, wrong family, unexpected overlaps, disk-full/write failure, corrupted snapshots, and interrupted publication.
-6. Only after these acceptance checks, mark A2 complete and move to the exact-version networking-engine audit.
+2. Compare the live result with the current accepted dataset (if any). Do not silently accept unexpected overlaps, empty data, or material count regressions.
+3. Add Windows and Android persistence integration tests. The current generic filesystem adapter uses same-directory immutable-file rename; directory fsync is best-effort on Unix and not portable through the standard library on Windows. Do not claim power-loss durability parity until tested on target filesystems.
+4. Add failure-injection coverage for transport timeout/redirect, oversized response, invalid content type/UTF-8, malformed CIDR, wrong family, unexpected overlaps, disk-full/write failure, corrupted snapshots, and interrupted publication.
+5. Only after these acceptance checks, mark A2 complete and move to the exact-version networking-engine audit.
 
 ## Storage and digest invariants
 
