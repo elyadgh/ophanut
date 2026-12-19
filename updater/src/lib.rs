@@ -429,6 +429,9 @@ fn read_and_verify_snapshot(path: &Path) -> Result<CidrDataset, FileStoreError> 
 }
 
 fn verify_dataset(dataset: &CidrDataset) -> Result<(), FileStoreError> {
+    if dataset.overlap_report.overlapping_prefix_count > 0 {
+        return Err(FileStoreError::InvalidCandidate);
+    }
     let actual = RealSha256.sha256_hex(&dataset.source_payload);
     if !actual.eq_ignore_ascii_case(&dataset.metadata.source_sha256) {
         return Err(FileStoreError::DigestMismatch);
@@ -492,6 +495,21 @@ mod tests {
             "{DATASET_HEADER}\n# version={version}\n# country=IR\n# source_ipv4_url={IPDENY_IPV4_URL}\n# source_ipv6_url={IPDENY_IPV6_URL}\n# source_license=IPdeny zone data; preserve IPdeny-Copyrights.txt\n# retrieved_at=2026-12-19T13:00:00Z\n# source_sha256={digest}\n{payload}\n"
         );
         CidrDataset::parse(&envelope).unwrap()
+    }
+
+    #[test]
+    fn file_store_rejects_overlapping_candidate() {
+        let directory = tempfile::tempdir().unwrap();
+        let mut store = FileDatasetStore::new(directory.path());
+        let overlapping = candidate(
+            "20261219T130000Z-000001",
+            "192.0.2.0/24\\n192.0.2.0/25\\n2001:db8::/32",
+        );
+        assert!(matches!(
+            store.replace_atomically(overlapping),
+            Err(FileStoreError::InvalidCandidate)
+        ));
+        assert_eq!(store.load_latest().unwrap(), None);
     }
 
     #[test]
