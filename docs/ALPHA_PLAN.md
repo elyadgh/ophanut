@@ -92,8 +92,9 @@ Merged into main via PR #6 (squash commit `049f75f85f25d003301718dea12555b443a30
 - IPv4/IPv6 CIDR matching and policy decisions
 - 11 Smart Router unit tests pass in CI
 
-A2 implementation is in review on `feat/alpha-iran-cidr-dataset`:
+A2 parser/source foundation merged into main via PR #7 (squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`):
 - `core/src/ip_dataset.rs`: v1 envelope parser, metadata validation, canonicalization, deduplication, overlap report, and atomic-store port.
 - `docs/data-sources/README.md`: IPdeny source and update/redistribution contract.
 - `docs/data-sources/IPdeny-Copyrights.txt`: required source notice.
 - The full live IPdeny lists are not vendored yet; updater, digest verification, platform storage, and full-source validation remain outstanding.
+- Post-merge Core CI run `50498844276` passed formatting, all 33 Rust tests, and Clippy.
