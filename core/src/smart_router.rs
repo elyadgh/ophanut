@@ -127,9 +127,9 @@ impl RoutingRule {
 
     fn matches(&self, destination: &DestinationContext<'_>) -> bool {
         match &self.matcher {
-            RuleMatcher::DestinationCidr(cidr) => destination
-                .ip
-                .is_some_and(|address| cidr.contains(address)),
+            RuleMatcher::DestinationCidr(cidr) => {
+                destination.ip.is_some_and(|address| cidr.contains(address))
+            }
             RuleMatcher::DomainSuffix(suffix) => destination.domain.is_some_and(|domain| {
                 let domain = domain.trim_end_matches('.').to_ascii_lowercase();
                 let suffix = suffix.trim_end_matches('.').to_ascii_lowercase();
@@ -194,10 +194,11 @@ impl SmartRouter {
 
         let mut seen_ids = std::collections::BTreeSet::new();
         for rule in &rules {
-            rule.validate().map_err(|error| RouterConfigError::InvalidRule {
-                rule_id: rule.id.clone(),
-                error,
-            })?;
+            rule.validate()
+                .map_err(|error| RouterConfigError::InvalidRule {
+                    rule_id: rule.id.clone(),
+                    error,
+                })?;
             if !seen_ids.insert(rule.id.as_str()) {
                 return Err(RouterConfigError::DuplicateRuleId(rule.id.clone()));
             }
@@ -264,7 +265,9 @@ mod tests {
     #[test]
     fn ipv6_cidr_matches_inside_and_rejects_ipv4() {
         let range = cidr("2001:db8:abcd::".parse().unwrap(), 48);
-        assert!(range.contains(IpAddr::V6("2001:db8:abcd:1::1".parse::<Ipv6Addr>().unwrap())));
+        assert!(range.contains(IpAddr::V6(
+            "2001:db8:abcd:1::1".parse::<Ipv6Addr>().unwrap()
+        )));
         assert!(!range.contains(IpAddr::V4(Ipv4Addr::LOCALHOST)));
     }
 
@@ -294,10 +297,7 @@ mod tests {
             vec![rule(
                 "iran-direct",
                 100,
-                RuleMatcher::DestinationCidr(cidr(
-                    IpAddr::V4(Ipv4Addr::new(5, 52, 0, 0)),
-                    16,
-                )),
+                RuleMatcher::DestinationCidr(cidr(IpAddr::V4(Ipv4Addr::new(5, 52, 0, 0)), 16)),
                 RouteAction::Direct,
             )],
             RouteAction::Proxy {
@@ -322,9 +322,12 @@ mod tests {
 
     #[test]
     fn foreign_or_unmatched_destination_uses_proxy_default() {
-        let router = SmartRouter::new(vec![], RouteAction::Proxy {
-            profile_id: "global".into(),
-        })
+        let router = SmartRouter::new(
+            vec![],
+            RouteAction::Proxy {
+                profile_id: "global".into(),
+            },
+        )
         .unwrap();
         let decision = router.decide(DestinationContext {
             ip: Some(IpAddr::V4(Ipv4Addr::new(1, 1, 1, 1))),
@@ -355,10 +358,7 @@ mod tests {
                 rule(
                     "iran-direct",
                     100,
-                    RuleMatcher::DestinationCidr(cidr(
-                        IpAddr::V4(Ipv4Addr::new(5, 52, 0, 0)),
-                        16,
-                    )),
+                    RuleMatcher::DestinationCidr(cidr(IpAddr::V4(Ipv4Addr::new(5, 52, 0, 0)), 16)),
                     RouteAction::Direct,
                 ),
             ],
@@ -456,9 +456,7 @@ mod tests {
                 }
             )
             .unwrap_err(),
-            RouterConfigError::InvalidDefaultAction(
-                RuleValidationError::EmptyProxyProfileId
-            )
+            RouterConfigError::InvalidDefaultAction(RuleValidationError::EmptyProxyProfileId)
         );
     }
 }
