@@ -8,9 +8,9 @@ use fs2::FileExt;
 use ophanut_core::ip_dataset::{
     refresh_ipdeny_dataset, CidrDataset, DatasetBuildMetadata, DatasetRefreshError,
     DatasetSource, DatasetSourceResponse, DatasetStore, IPDENY_IPV4_URL, IPDENY_IPV6_URL,
-    MAX_DATASET_BYTES, MAX_SOURCE_FILE_BYTES, Sha256Provider, DATASET_HEADER,
+    MAX_DATASET_BYTES, Sha256Provider, DATASET_HEADER,
 };
-use reqwest::blocking::{Client, Response};
+use reqwest::blocking::Client;
 use reqwest::header::{ACCEPT, CONTENT_TYPE};
 use reqwest::redirect::Policy;
 use sha2::{Digest, Sha256};
@@ -228,7 +228,7 @@ impl FileDatasetStore {
             let name = entry.file_name();
             let name = name.to_string_lossy();
             if let Some(version) = snapshot_version(&name) {
-                if highest.as_deref().is_none_or(|current| version > current) {
+                if highest.as_deref().map_or(true, |current| version > current) {
                     highest = Some(version.to_owned());
                 }
             }
@@ -402,7 +402,7 @@ fn sync_directory_best_effort(_path: &Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ophanut_core::ip_dataset::{CidrDataset, DATASET_HEADER};
+    use ophanut_core::ip_dataset::CidrDataset;
     use std::io::Cursor;
 
     #[test]
