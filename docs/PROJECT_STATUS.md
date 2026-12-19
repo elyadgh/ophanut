@@ -48,7 +48,17 @@ Refresh orchestration squash merge: `66773dfdc3afbab5b6c98ba3033edca94a767482` (
 - Adds failure-path tests for redirects, bad responses, oversized files, invalid UTF-8, wrong address family, overlaps, fetch failures, invalid digest output, and store failures. PR #9 merged via `66773df`; post-merge CI run `50500734469` passed formatting, all 49 Rust tests, and Clippy with warnings denied.
 - The orchestration layer is paired with concrete adapters in `updater/` on the current feature branch: pinned HTTPS fetch, streaming cap, redirect rejection, SHA-256, and immutable versioned filesystem snapshots. The adapters are not yet merged or CI-verified. No scheduler, live-data validation, OS routing, or VPN is implemented.
 
-## Concrete updater adapter work in progress (feature branch)\n\n- `updater/` separates concrete networking and filesystem dependencies from `ophanut-core`.\n- `HttpIpdenySource` pins the exact two IPdeny URLs, disables redirects, applies 10-second connect / 30-second total timeouts, caps response bytes while streaming, and enforces at least 500 ms between completed downloads.\n- `RealSha256` uses RustCrypto SHA-256.\n- `FileDatasetStore` uses immutable versioned snapshots, an inter-process lock, digest/parser read-back verification, monotonic versions, and previous-snapshot retention.\n- Recovery falls back to the previous valid snapshot if the newest is corrupt; if all snapshots are corrupt, loading returns an error. Directory fsync is best-effort on Unix and not portable via std on Windows.\n- Added updater tests for SHA-256 known vector, bounded reads, URL allowlisting, immutable publication, monotonic versions, idempotency, and corrupt-latest fallback. CI is pending. No live IPdeny fetch has been performed.\n\n## Not implemented
+## Concrete updater adapter work in progress (feature branch)
+
+- `updater/` keeps concrete network and filesystem dependencies outside `ophanut-core`.
+- `HttpIpdenySource` pins the two exact IPdeny URLs, disables redirects, applies 10-second connect / 30-second total timeouts, caps response bytes while streaming, and enforces at least 500 ms between completed downloads.
+- `RealSha256` uses RustCrypto SHA-256 over the canonical source payload.
+- `FileDatasetStore` uses immutable versioned snapshots, an inter-process lock, digest/parser read-back verification, monotonic version checks, and retention of previous snapshots.
+- Recovery falls back to the previous valid snapshot if the newest is corrupt; if all snapshots are corrupt, loading returns an error. Directory fsync is best-effort on Unix and is not portable through the standard library on Windows.
+- Tests cover a SHA-256 known vector, bounded reads, URL allowlisting, immutable publication, monotonic versions, idempotency, and corrupt-latest fallback.
+- This branch has not yet passed CI or been merged. No live IPdeny fetch has been performed.
+
+## Not implemented
 
 - Android application module, manifest, Activity, or VpnService.
 - Windows desktop shell, Tauri project, Windows service, TUN integration, or route manager.
@@ -80,11 +90,11 @@ Refresh orchestration squash merge: `66773dfdc3afbab5b6c98ba3033edca94a767482` (
 
 ## Immediate next tasks
 
-1. Implement a concrete HTTPS source adapter that enforces timeouts, response streaming limits, exact IPdeny URL restrictions, and conservative 0.5–1 second request spacing.
-2. Add a reviewed SHA-256 implementation and a durable atomic store with read-back digest checks, monotonic version enforcement, and last-known-good preservation.
-3. Run the pipeline against the full live IPv4/IPv6 source files; record duplicate/overlap counts and reject unexpected overlap changes.
-4. Finish A2 acceptance only after full-source validation and platform storage tests pass.
-5. Then resume exact-version source, license, dependency, provenance, security, and platform-lifecycle audits for sing-box and Xray-core; resolve Mihomo's license discrepancy before considering it.
+1. CI-validate and review the concrete `updater/` adapters on the active feature branch.
+2. Run a controlled full-source validation against both IPdeny zone files and record counts, duplicates, canonicalization changes, and overlaps.
+3. Add Windows/Android persistence integration tests and validate crash-recovery behavior on target filesystems.
+4. Finish A2 only after full-source and storage acceptance checks pass.
+5. Resume exact-version source, license, dependency, provenance, security, and platform-lifecycle audits for sing-box and Xray-core; resolve Mihomo's license discrepancy before considering it.
 
 Detailed next action: [docs/NEXT_TASK.md](NEXT_TASK.md). AI session handoff: [docs/AI_HANDOFF.md](AI_HANDOFF.md).
 
