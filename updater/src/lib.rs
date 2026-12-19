@@ -262,7 +262,7 @@ impl FileDatasetStore {
             let name = entry.file_name();
             let name = name.to_string_lossy();
             if let Some(version) = snapshot_version(&name) {
-                if highest.as_deref().map_or(true, |current| version > current) {
+                if highest.as_deref().is_none_or(|current| version > current) {
                     highest = Some(version.to_owned());
                 }
             }
