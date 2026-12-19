@@ -1,58 +1,55 @@
-# Next task — networking engine decision
+# Next task — complete Alpha A2: Iranian CIDR data updater
 
 This file is the actionable queue for the next AI/developer session. Update it when the task changes; do not leave stale completed steps unchecked.
 
 ## Objective
 
-Choose an engine strategy for OPHANUT Android + Windows based on verified technical fit and compliance, then record the decision before integration.
+Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The core parser is proposed in PR #7; the next work is the HTTPS updater, digest verification, real-source validation, and concrete last-known-good persistence.
 
-## Owner constraints already settled
+## Current verified foundation
 
-- Personal/free project; no commercial sale or monetization planned.
-- Copyleft is acceptable in principle.
-- Existing Apache-2.0 license for OPHANUT's original code remains unchanged unless a reviewed ADR deliberately changes it.
-- Product must remain independent; no copying another client application's source, UI, assets, or identity.
+- Source: IPdeny IPv4 and IPv6 Iran zone files.
+- Source and redistribution terms are documented in `docs/data-sources/README.md`.
+- The required upstream copyright notice is preserved in `docs/data-sources/IPdeny-Copyrights.txt`.
+- Core parser and atomic-store boundary are in PR #7, head `260c3a546dbd110f72d7a8b841e7adc22db3ee63`.
+- PR #7 CI run `50498639157` passed formatting, 33 tests, and Clippy.
+- The parser validates the SHA-256 field format only; it does not compute or authenticate the digest.
+- No actual live dataset is bundled and no concrete storage adapter exists yet.
 
 ## Work sequence
 
-1. **Refresh repository state**
-   - Fetch latest main SHA, open PRs, and main CI.
-   - Read AGENTS.md and AI_HANDOFF.md.
-2. **Resolve product capability requirements**
-   - Inventory required protocols and transports from the owner's actual server/profile use cases.
-   - Do not infer that every enum in core is a supported feature.
-   - Record missing requirements as questions only if they block the engine choice.
-3. **Deep audit candidate releases**
-   - Start with sing-box and Xray-core.
-   - Record exact release tag and immutable commit SHA.
-   - Inspect top-level license, source headers, bundled components, dependency tree, native libraries, build scripts, notices, redistribution and source obligations.
-   - Inspect supported architectures, Android API/ABI, Windows versions, TUN implementation, route/DNS behavior, process model, cancellation, readiness, cleanup, and update cadence.
-   - Review security advisories and release provenance; record hashes/signatures for any artifacts examined.
-   - Mihomo remains conditional until its conflicting license metadata is reconciled from exact tagged source.
-   - Treat WireGuard as a possible dedicated adapter, not a replacement for a multi-protocol engine.
-4. **Write decision**
-   - Compare candidates against required protocols, platform lifecycle, reliability, security, maintenance, packaging, and compliance.
-   - Record recommendation, rejected alternatives, risks, and verification evidence in a new ADR.
-   - No engine source or binary is integrated before this decision.
-5. **Prototype**
-   - Use a separate, minimal adapter/prototype branch.
-   - Prove start/readiness/stop/cancel/failure cleanup and route rollback.
-   - Test DNS, IPv4/IPv6, UDP, network change, sleep/resume, and disconnect behavior.
-   - Do not expose Connected before reachability verification.
+1. Refresh latest main, open PRs, PR #7, and CI before editing.
+2. Implement an updater outside `ophanut-core`:
+   - HTTPS only; restrict redirects to the approved IPdeny host.
+   - strict connect/read deadlines and bounded response sizes;
+   - fetch IPv4 and IPv6 source files independently;
+   - deterministic byte composition and SHA-256 verification before parsing;
+   - UTC retrieval time, monotonic dataset version, and source attribution.
+3. Validate the full current source lists:
+   - parse every IPv4 and IPv6 prefix;
+   - record line/prefix counts, canonicalization changes, duplicates, and overlap report;
+   - fail refresh on unexpected overlaps or material count regressions unless reviewed.
+4. Implement platform-appropriate durable storage:
+   - write to a new temporary file;
+   - flush and read back;
+   - atomically swap active snapshot only after validation;
+   - preserve the last-known-good snapshot on every failure path.
+5. Add failure-injection tests for HTTP errors, timeout, oversized response, bad digest, malformed CIDR, unexpected overlaps, disk-full/write failure, and interrupted replacement.
+6. Update source metadata, project status, roadmap, and handoff; merge only after review and green CI.
 
-## Acceptance criteria
+## After A2
 
-- Exact upstream versions and immutable SHAs are recorded.
-- License/dependency obligations are understood and compatible with the owner's preference.
-- Android and Windows support claims are backed by source/docs or prototype evidence.
-- Decision ADR exists and explains why the chosen engine is preferred.
-- No copied client UI/assets/branding or unpinned binaries.
-- Relevant checks pass; docs/status/roadmap/handoff are updated.
-- PR is reviewed and merged only when green.
+Resume the engine audit:
+- sing-box and Xray-core first, exact tags and immutable commit SHAs;
+- exact-version license/dependency/provenance/security/platform-lifecycle audit;
+- Mihomo only after resolving its license metadata discrepancy;
+- record the recommendation in an ADR before integrating any engine source or binary.
 
-## Explicitly out of scope for this task
+## Safety and scope boundaries
 
-- Claiming a working VPN exists.
-- Building full Android/Windows UI before the engine/platform boundaries are known.
-- Adding analytics or collecting user data by default.
-- Choosing an engine solely because it has the most protocol names.
+- The core parser performs no network I/O or filesystem writes.
+- A syntactically valid SHA-256 string is not a verified digest.
+- IP allocation country is not guaranteed physical or operational geolocation.
+- Never replace a valid dataset with an empty, guessed, partially downloaded, or unverified dataset.
+- If no valid dataset exists, routing must use the explicit safe default (Proxy or Block), never silently Direct.
+- This work does not implement OS routing, TUN, DNS enforcement, fail-closed protection, or a usable VPN client.
