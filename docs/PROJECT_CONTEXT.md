@@ -50,7 +50,8 @@ First-pass review covered product documentation, Windows Tauri configuration, Ru
 - `core/Cargo.toml`: Rust package `ophanut-core`, version 0.1.0, edition 2021, Apache-2.0.
 - `core/src/lib.rs`: platform-neutral domain enums, connection state guard, profile validation, latency/traffic structs, candidate ranking, and seven original unit tests.
 - `core/src/smart_router.rs`: IPv4/IPv6 CIDR matching and deterministic Direct/Proxy/Block policy rules.
-- `core/src/ip_dataset.rs`: versioned source-attributed CIDR dataset parser, canonicalization, duplicate/overlap reporting, validation limits, and atomic-store port. The injected refresh orchestration layer is merged in PR #9; concrete HTTP, hashing, and storage adapters remain out of scope.
+- `core/src/ip_dataset.rs`: versioned source-attributed CIDR dataset parser, canonicalization, duplicate/overlap reporting, validation limits, and refresh orchestration ports (PR #9).
+- `updater/`: concrete pinned HTTPS IPdeny adapter, SHA-256 provider, and immutable versioned filesystem snapshot store with read-back verification and recovery (PR #11).
 - `.github/workflows/core-ci.yml`: stable Rust fmt/test/Clippy workflow.
 - No Android or Windows application project and no networking engine integration exist.
 
