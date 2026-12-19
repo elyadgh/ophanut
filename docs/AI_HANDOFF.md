@@ -13,7 +13,7 @@
 - Current known state: Phase 1 — product requirements and networking-engine evaluation; Alpha A2 parser/source foundation is merged, with refresh orchestration proposed in PR #9.
 - Latest verified main SHA: `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`.
 - Latest verified main CI: GitHub Actions run `50498844276`, completed successfully. Formatting, all 33 Rust tests, and Clippy all passed.
-- PR #6 is merged. PR #7 (Iranian CIDR dataset foundation) is merged via `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`; post-merge CI run `50498844276` passed. PR #9 adds the refresh orchestrator and is pending review/CI. PR #5 architecture documentation remains a separate draft PR.
+- PR #6 is merged. PR #7 (Iranian CIDR dataset foundation) is merged via `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`; post-merge CI run `50498844276` passed. PR #9 adds the refresh orchestrator; head CI run `50500243363` passed formatting, 49 tests, and Clippy. It is pending merge. PR #5 architecture documentation remains a separate draft PR.
 - Product is **not a usable VPN client yet**. No tunnel or platform app exists.
 
 This snapshot is historical once main advances. Start every session by checking the actual latest main SHA, open PRs, and CI.
@@ -114,7 +114,7 @@ No engine has been selected or integrated. The owner's non-commercial intent mea
 Follow `docs/NEXT_TASK.md`. In short:
 
 1. Inspect latest main, PRs, workflow runs, and repository tree.
-2. Finish Alpha A2: review/merge PR #9, implement a concrete bounded HTTPS adapter, provide a real SHA-256 implementation and durable atomic store, validate the full live IPv4/IPv6 lists, and test last-known-good retention. Then proceed to exact-version engine audits. Do not claim A2 complete from orchestration alone.
+2. Finish Alpha A2: merge PR #9 after review, implement a concrete bounded HTTPS adapter, provide a real SHA-256 implementation and durable atomic store, validate the full live IPv4/IPv6 lists, and test last-known-good retention. Then proceed to exact-version engine audits. Do not claim A2 complete from orchestration alone.
 3. Check supported protocol/transport requirements against the owner's intended server profiles; record unknowns instead of guessing.
 4. Compare engine lifecycle interfaces, Android VpnService/TUN handoff, Windows TUN/route handling, process supervision, readiness, cancellation, cleanup, and packaging.
 5. Create/update an ADR with a justified engine recommendation. Do not bundle or copy engine source before the ADR and compliance review.
