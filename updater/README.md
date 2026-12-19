@@ -7,7 +7,7 @@ This crate contains the first concrete implementation of the Alpha A2 adapter bo
 - `HttpIpdenySource`: blocking HTTPS client pinned to the two exact IPdeny Iran zone URLs. TLS is required, redirects are disabled, connect timeout is 10 seconds, total request timeout is 30 seconds, response bytes are capped while streaming, and at least 500 ms elapses between completed source requests.
 - `RealSha256`: SHA-256 over the normalized canonical CIDR payload using the RustCrypto `sha2` implementation.
 - `FileDatasetStore`: immutable version-named snapshots. It takes an inter-process file lock, rejects version regressions and conflicting same-version writes, verifies the digest and parser round-trip before publication, flushes the temporary file, then renames it to a previously absent final name. Older snapshots are retained.
-- `refresh_once`: one explicit refresh operation. The caller supplies a valid UTC timestamp and sortable dataset version. Scheduling, retries, and policy remain in the owning application.
+- `refresh_once`: one explicit refresh operation, serialized across processes that share the same store directory by a dedicated refresh lock. The caller supplies a valid UTC timestamp and sortable dataset version. Scheduling, retries, and policy remain in the owning application.
 
 ## Snapshot recovery model
 
