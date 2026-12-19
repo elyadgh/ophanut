@@ -255,6 +255,14 @@ pub struct DatasetBuildMetadata {
     pub retrieved_at: String,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ZoneFileError {
+    Empty,
+    InvalidPrefix { line: usize },
+    InvalidCidr { line: usize, error: CidrError },
+    WrongAddressFamily { line: usize },
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum DatasetRefreshError<FetchError, StoreError> {
     Fetch {
