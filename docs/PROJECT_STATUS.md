@@ -56,7 +56,7 @@ Refresh orchestration squash merge: `66773dfdc3afbab5b6c98ba3033edca94a767482` (
 - `FileDatasetStore` uses immutable versioned snapshots, an inter-process lock, digest/parser read-back verification, monotonic version checks, and retention of previous snapshots. `refresh_once` serializes full refresh attempts across processes sharing the store directory.
 - Recovery falls back to the previous valid snapshot if the newest is corrupt; if all snapshots are corrupt, loading returns an error. Directory fsync is best-effort on Unix and is not portable through the standard library on Windows.
 - Tests cover a SHA-256 known vector, bounded reads, URL allowlisting, immutable publication, monotonic versions, idempotency, and corrupt-latest fallback.
-- PR #11 merged via `be1a5a167e146e9017680a6ed77468c238f380f4`; post-merge CI run `50521298001` passed formatting, 49 core tests, 9 updater tests, and Clippy for both crates with warnings denied. No live IPdeny fetch has been performed.
+- PR #11 merged via `be1a5a167e146e9017680a6ed77468c238f380f4`; post-merge CI run `50521298001` passed formatting, 49 core tests, 9 updater tests, and Clippy for both crates with warnings denied. No updater-driven full-source validation has been performed.
 
 ## Not implemented
 
