@@ -80,12 +80,11 @@ Refresh orchestration squash merge: `66773dfdc3afbab5b6c98ba3033edca94a767482` (
 
 ## Immediate next tasks
 
-1. Review and merge PR #9 only after its CI and code review pass.
-2. Implement a concrete HTTPS source adapter that enforces timeouts, response streaming limits, IPdeny URL restrictions, and conservative refresh cadence.
-3. Add a reviewed SHA-256 implementation and a durable atomic store with read-back digest checks and last-known-good preservation.
-4. Run the pipeline against the full live IPv4/IPv6 source files; record duplicate/overlap counts and reject unexpected overlap changes.
-5. Finish A2 acceptance and merge only after review and green CI.
-6. Then resume exact-version source, license, dependency, provenance, security, and platform-lifecycle audits for sing-box and Xray-core; resolve Mihomo's license discrepancy before considering it.
+1. Implement a concrete HTTPS source adapter that enforces timeouts, response streaming limits, exact IPdeny URL restrictions, and conservative 0.5–1 second request spacing.
+2. Add a reviewed SHA-256 implementation and a durable atomic store with read-back digest checks, monotonic version enforcement, and last-known-good preservation.
+3. Run the pipeline against the full live IPv4/IPv6 source files; record duplicate/overlap counts and reject unexpected overlap changes.
+4. Finish A2 acceptance only after full-source validation and platform storage tests pass.
+5. Then resume exact-version source, license, dependency, provenance, security, and platform-lifecycle audits for sing-box and Xray-core; resolve Mihomo's license discrepancy before considering it.
 
 Detailed next action: [docs/NEXT_TASK.md](NEXT_TASK.md). AI session handoff: [docs/AI_HANDOFF.md](AI_HANDOFF.md).
 
