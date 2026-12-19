@@ -296,9 +296,10 @@ where
     T: DatasetStore,
 {
     if build.version.is_empty()
-        || !build.version.bytes().all(|byte| {
-            byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b'_')
-        })
+        || !build
+            .version
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b'_'))
         || !is_utc_timestamp(&build.retrieved_at)
     {
         return Err(DatasetRefreshError::InvalidBuildMetadata);
@@ -310,12 +311,12 @@ where
             family: SourceFileKind::Ipv4,
             error,
         })?;
-    validate_source_response(&ipv4, IPDENY_IPV4_URL, MAX_SOURCE_FILE_BYTES).map_err(
-        |error| DatasetRefreshError::InvalidResponse {
+    validate_source_response(&ipv4, IPDENY_IPV4_URL, MAX_SOURCE_FILE_BYTES).map_err(|error| {
+        DatasetRefreshError::InvalidResponse {
             family: SourceFileKind::Ipv4,
             error,
-        },
-    )?;
+        }
+    })?;
 
     let ipv6 = source
         .fetch(IPDENY_IPV6_URL, MAX_SOURCE_FILE_BYTES)
@@ -323,23 +324,21 @@ where
             family: SourceFileKind::Ipv6,
             error,
         })?;
-    validate_source_response(&ipv6, IPDENY_IPV6_URL, MAX_SOURCE_FILE_BYTES).map_err(
-        |error| DatasetRefreshError::InvalidResponse {
+    validate_source_response(&ipv6, IPDENY_IPV6_URL, MAX_SOURCE_FILE_BYTES).map_err(|error| {
+        DatasetRefreshError::InvalidResponse {
             family: SourceFileKind::Ipv6,
             error,
-        },
-    )?;
+        }
+    })?;
 
-    let ipv4_text = std::str::from_utf8(&ipv4.body).map_err(|_| {
-        DatasetRefreshError::InvalidUtf8 {
+    let ipv4_text =
+        std::str::from_utf8(&ipv4.body).map_err(|_| DatasetRefreshError::InvalidUtf8 {
             family: SourceFileKind::Ipv4,
-        }
-    })?;
-    let ipv6_text = std::str::from_utf8(&ipv6.body).map_err(|_| {
-        DatasetRefreshError::InvalidUtf8 {
+        })?;
+    let ipv6_text =
+        std::str::from_utf8(&ipv6.body).map_err(|_| DatasetRefreshError::InvalidUtf8 {
             family: SourceFileKind::Ipv6,
-        }
-    })?;
+        })?;
 
     validate_zone_family(ipv4_text, SourceFileKind::Ipv4).map_err(|error| {
         DatasetRefreshError::InvalidZoneFile {
@@ -380,8 +379,7 @@ where
         ipv6_text
     );
 
-    let candidate =
-        CidrDataset::parse(&envelope).map_err(DatasetRefreshError::Parse)?;
+    let candidate = CidrDataset::parse(&envelope).map_err(DatasetRefreshError::Parse)?;
     if candidate.overlap_report.overlapping_prefix_count > 0 {
         return Err(DatasetRefreshError::UnexpectedOverlaps(
             candidate.overlap_report,
@@ -394,10 +392,7 @@ where
     Ok(candidate)
 }
 
-fn validate_zone_family(
-    text: &str,
-    expected: SourceFileKind,
-) -> Result<(), ZoneFileError> {
+fn validate_zone_family(text: &str, expected: SourceFileKind) -> Result<(), ZoneFileError> {
     let mut prefix_count = 0usize;
     for (index, raw_line) in text.lines().enumerate() {
         let line = raw_line.trim();
@@ -434,9 +429,7 @@ fn validate_source_response(
     if response.status_code != 200 {
         return Err(SourceResponseError::UnexpectedStatus(response.status_code));
     }
-    if response.final_url != requested_url
-        || !requested_url.starts_with("https://www.ipdeny.com/")
-    {
+    if response.final_url != requested_url || !requested_url.starts_with("https://www.ipdeny.com/") {
         return Err(SourceResponseError::InvalidFinalUrl);
     }
     let media_type = response
@@ -491,9 +484,7 @@ fn validate_metadata(metadata: &DatasetMetadata) -> Result<(), DatasetParseError
         return Err(DatasetParseError::InvalidCountryCode);
     }
 
-    if metadata.source_ipv4_url != IPDENY_IPV4_URL
-        || metadata.source_ipv6_url != IPDENY_IPV6_URL
-    {
+    if metadata.source_ipv4_url != IPDENY_IPV4_URL || metadata.source_ipv6_url != IPDENY_IPV6_URL {
         return Err(DatasetParseError::InvalidSourceUrl);
     }
 
@@ -707,7 +698,9 @@ mod tests {
             _max_bytes: usize,
         ) -> Result<DatasetSourceResponse, Self::Error> {
             self.requested_urls.push(url);
-            self.responses.pop_front().unwrap_or(Err("missing response"))
+            self.responses
+                .pop_front()
+                .unwrap_or(Err("missing response"))
         }
     }
 
@@ -934,13 +927,9 @@ mod tests {
     fn refresh_pipeline_fetches_both_families_and_commits_valid_candidate() {
         let mut source = fake_source(b"192.0.2.0/24\n", b"2001:db8::/32\n");
         let mut store = MemoryStore::default();
-        let dataset = refresh_ipdeny_dataset(
-            &mut source,
-            &fake_hasher(),
-            &mut store,
-            build_metadata(),
-        )
-        .unwrap();
+        let dataset =
+            refresh_ipdeny_dataset(&mut source, &fake_hasher(), &mut store, build_metadata())
+                .unwrap();
 
         assert_eq!(dataset.prefixes.len(), 2);
         assert_eq!(dataset.metadata.source_ipv4_url, IPDENY_IPV4_URL);
@@ -958,12 +947,7 @@ mod tests {
         let mut store = MemoryStore::default();
 
         assert_eq!(
-            refresh_ipdeny_dataset(
-                &mut source,
-                &fake_hasher(),
-                &mut store,
-                build_metadata()
-            ),
+            refresh_ipdeny_dataset(&mut source, &fake_hasher(), &mut store, build_metadata()),
             Err(DatasetRefreshError::InvalidZoneFile {
                 family: SourceFileKind::Ipv4,
                 error: ZoneFileError::WrongAddressFamily { line: 1 }
@@ -978,12 +962,7 @@ mod tests {
         let mut store = MemoryStore::default();
 
         assert_eq!(
-            refresh_ipdeny_dataset(
-                &mut source,
-                &fake_hasher(),
-                &mut store,
-                build_metadata()
-            ),
+            refresh_ipdeny_dataset(&mut source, &fake_hasher(), &mut store, build_metadata()),
             Err(DatasetRefreshError::InvalidZoneFile {
                 family: SourceFileKind::Ipv4,
                 error: ZoneFileError::Empty
@@ -998,12 +977,7 @@ mod tests {
         let mut store = MemoryStore::default();
 
         assert_eq!(
-            refresh_ipdeny_dataset(
-                &mut source,
-                &fake_hasher(),
-                &mut store,
-                build_metadata()
-            ),
+            refresh_ipdeny_dataset(&mut source, &fake_hasher(), &mut store, build_metadata()),
             Err(DatasetRefreshError::InvalidResponse {
                 family: SourceFileKind::Ipv4,
                 error: SourceResponseError::InvalidContentType
@@ -1018,12 +992,7 @@ mod tests {
         let mut store = MemoryStore::default();
 
         assert_eq!(
-            refresh_ipdeny_dataset(
-                &mut source,
-                &fake_hasher(),
-                &mut store,
-                build_metadata()
-            ),
+            refresh_ipdeny_dataset(&mut source, &fake_hasher(), &mut store, build_metadata()),
             Err(DatasetRefreshError::InvalidResponse {
                 family: SourceFileKind::Ipv4,
                 error: SourceResponseError::InvalidFinalUrl
@@ -1040,12 +1009,7 @@ mod tests {
         let mut store = MemoryStore::default();
 
         assert_eq!(
-            refresh_ipdeny_dataset(
-                &mut source,
-                &fake_hasher(),
-                &mut store,
-                build_metadata()
-            ),
+            refresh_ipdeny_dataset(&mut source, &fake_hasher(), &mut store, build_metadata()),
             Err(DatasetRefreshError::InvalidResponse {
                 family: SourceFileKind::Ipv4,
                 error: SourceResponseError::InvalidFinalUrl
@@ -1069,12 +1033,7 @@ mod tests {
         };
 
         assert_eq!(
-            refresh_ipdeny_dataset(
-                &mut source,
-                &fake_hasher(),
-                &mut store,
-                build_metadata()
-            ),
+            refresh_ipdeny_dataset(&mut source, &fake_hasher(), &mut store, build_metadata()),
             Err(DatasetRefreshError::Fetch {
                 family: SourceFileKind::Ipv6,
                 error: "IPv6 source unavailable"
@@ -1093,12 +1052,7 @@ mod tests {
         let mut source = fake_source(b"192.0.2.0/24\n", b"2001:db8::/32\n");
 
         assert_eq!(
-            refresh_ipdeny_dataset(
-                &mut source,
-                &fake_hasher(),
-                &mut store,
-                build_metadata()
-            ),
+            refresh_ipdeny_dataset(&mut source, &fake_hasher(), &mut store, build_metadata()),
             Err(DatasetRefreshError::Storage("storage failure"))
         );
         assert_eq!(store.current, Some(previous));
@@ -1111,12 +1065,7 @@ mod tests {
         let mut store = MemoryStore::default();
 
         assert_eq!(
-            refresh_ipdeny_dataset(
-                &mut source,
-                &fake_hasher(),
-                &mut store,
-                build_metadata()
-            ),
+            refresh_ipdeny_dataset(&mut source, &fake_hasher(), &mut store, build_metadata()),
             Err(DatasetRefreshError::InvalidResponse {
                 family: SourceFileKind::Ipv4,
                 error: SourceResponseError::UnexpectedStatus(503)
@@ -1131,12 +1080,7 @@ mod tests {
         let mut store = MemoryStore::default();
 
         assert_eq!(
-            refresh_ipdeny_dataset(
-                &mut source,
-                &fake_hasher(),
-                &mut store,
-                build_metadata()
-            ),
+            refresh_ipdeny_dataset(&mut source, &fake_hasher(), &mut store, build_metadata()),
             Err(DatasetRefreshError::InvalidResponse {
                 family: SourceFileKind::Ipv4,
                 error: SourceResponseError::TooLarge
@@ -1150,12 +1094,7 @@ mod tests {
         let mut store = MemoryStore::default();
 
         assert_eq!(
-            refresh_ipdeny_dataset(
-                &mut source,
-                &fake_hasher(),
-                &mut store,
-                build_metadata()
-            ),
+            refresh_ipdeny_dataset(&mut source, &fake_hasher(), &mut store, build_metadata()),
             Err(DatasetRefreshError::InvalidUtf8 {
                 family: SourceFileKind::Ipv4
             })
@@ -1179,19 +1118,11 @@ mod tests {
 
     #[test]
     fn refresh_pipeline_rejects_overlaps_before_storage() {
-        let mut source = fake_source(
-            b"192.0.2.0/24\n192.0.2.0/25\n",
-            b"2001:db8::/32\n",
-        );
+        let mut source = fake_source(b"192.0.2.0/24\n192.0.2.0/25\n", b"2001:db8::/32\n");
         let mut store = MemoryStore::default();
 
         assert!(matches!(
-            refresh_ipdeny_dataset(
-                &mut source,
-                &fake_hasher(),
-                &mut store,
-                build_metadata()
-            ),
+            refresh_ipdeny_dataset(&mut source, &fake_hasher(), &mut store, build_metadata()),
             Err(DatasetRefreshError::UnexpectedOverlaps(_))
         ));
         assert!(store.current.is_none());
@@ -1210,12 +1141,7 @@ mod tests {
         };
 
         assert_eq!(
-            refresh_ipdeny_dataset(
-                &mut source,
-                &fake_hasher(),
-                &mut store,
-                build_metadata()
-            ),
+            refresh_ipdeny_dataset(&mut source, &fake_hasher(), &mut store, build_metadata()),
             Err(DatasetRefreshError::Fetch {
                 family: SourceFileKind::Ipv4,
                 error: "network timeout"
