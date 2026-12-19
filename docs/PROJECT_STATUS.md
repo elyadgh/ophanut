@@ -39,16 +39,16 @@ Refresh orchestration squash merge: `66773dfdc3afbab5b6c98ba3033edca94a767482` (
 - `docs/data-sources/README.md`: IPdeny source URLs, source limitations, redistribution requirements, fair-use limits, and refresh contract.
 - `docs/data-sources/IPdeny-Copyrights.txt`: preserved upstream notice for future redistribution of IPdeny zone data.
 - PR #7 merged via squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`; post-merge CI run `50498844276` passed formatting, all 33 Rust tests, and Clippy with warnings denied.
-- The parser and orchestration are not themselves a concrete downloader or persistent store. No full source dataset is bundled; concrete HTTP transport, a real SHA-256 provider, durable atomic persistence, and scheduled refresh remain pending.
+- The parser and orchestration remain platform-neutral; concrete adapters are implemented on the current feature branch in `updater/`. No full source dataset is bundled, and scheduled refresh remains pending.
 
 ## Implemented in main — refresh orchestration
 
 - Adds injected `DatasetSource`, `Sha256Provider`, and `DatasetStore` boundaries plus `refresh_ipdeny_dataset`.
 - Orchestrates IPv4/IPv6 fetch, HTTP status/content-type/size checks, exact final-URL enforcement, UTF-8 and address-family validation, digest generation, dataset parsing, overlap rejection, and atomic-store handoff.
 - Adds failure-path tests for redirects, bad responses, oversized files, invalid UTF-8, wrong address family, overlaps, fetch failures, invalid digest output, and store failures. PR #9 merged via `66773df`; post-merge CI run `50500734469` passed formatting, all 49 Rust tests, and Clippy with warnings denied.
-- This is still a platform-neutral orchestration layer. It does not provide an actual HTTP client, cryptographic implementation, durable store, scheduler, or live-data validation.
+- The orchestration layer is paired with concrete adapters in `updater/` on the current feature branch: pinned HTTPS fetch, streaming cap, redirect rejection, SHA-256, and immutable versioned filesystem snapshots. The adapters are not yet merged or CI-verified. No scheduler, live-data validation, OS routing, or VPN is implemented.
 
-## Not implemented
+## Concrete updater adapter work in progress (feature branch)\n\n- `updater/` separates concrete networking and filesystem dependencies from `ophanut-core`.\n- `HttpIpdenySource` pins the exact two IPdeny URLs, disables redirects, applies 10-second connect / 30-second total timeouts, caps response bytes while streaming, and enforces at least 500 ms between completed downloads.\n- `RealSha256` uses RustCrypto SHA-256.\n- `FileDatasetStore` uses immutable versioned snapshots, an inter-process lock, digest/parser read-back verification, monotonic versions, and previous-snapshot retention.\n- Recovery falls back to the previous valid snapshot if the newest is corrupt; if all snapshots are corrupt, loading returns an error. Directory fsync is best-effort on Unix and not portable via std on Windows.\n- Added updater tests for SHA-256 known vector, bounded reads, URL allowlisting, immutable publication, monotonic versions, idempotency, and corrupt-latest fallback. CI is pending. No live IPdeny fetch has been performed.\n\n## Not implemented
 
 - Android application module, manifest, Activity, or VpnService.
 - Windows desktop shell, Tauri project, Windows service, TUN integration, or route manager.
