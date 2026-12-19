@@ -15,101 +15,96 @@ Status: foundation implemented; Core CI passed on 2026-12-18.
 
 Exit criteria: CI green; core API reviewed; test claims backed by execution.
 
-## Phase 1 — specifications and engine selection
+## Phase 1 — approved product architecture and engine decision
 
-Status: preliminary comparison drafted. The owner confirmed personal/free use, no commercial sale planned, and copyleft acceptable in principle. Engine selection remains pending exact-version technical, security, provenance, and license-compliance audits.
+Status: product architecture choices approved on 2026-12-19. Engine selection remains pending exact-version audit.
 
-- [x] Initial candidate shortlist and preliminary comparison documented in docs/ENGINE_EVALUATION.md.
-
+- [x] Confirm Android native UI (Kotlin + Compose).
+- [x] Confirm compatibility-first engine evaluation strategy.
+- [x] Confirm balanced Version 1 priority.
+- [x] Record architecture direction in ADR 0003.
+- [x] Define target architecture and next task.
+- [x] Record fixed-egress chaining and fail-closed leak-protection requirement in ADR 0004.
 - [ ] Confirm supported Windows versions and Android API/ABI matrix.
-- [ ] Confirm required protocols and transports.
-- [x] Create preliminary candidate comparison for both platforms.
-- [ ] Complete exact-version, source-backed comparison and lifecycle verification.
-- [ ] Complete exact-version license/source-obligation, dependency, provenance, security, and maintenance audits (copyleft is acceptable in principle).
-- [ ] Decide single-engine or multi-engine adapter strategy.
+- [ ] Confirm required protocols and transports from real intended profiles.
+- [ ] Complete exact-version Aether Core and Xray source/dependency/license/security/provenance review.
+- [ ] Validate Windows and Android lifecycle integration for shortlisted engine versions.
+- [ ] Compare alternatives only where a mandatory capability or platform gap is evidenced.
+- [ ] Record engine recommendation in a separate engine-selection ADR.
 - [ ] Define profile compatibility and migration policy.
-- [ ] Record decision in an ADR.
+- [ ] Validate whether shortlisted engines can implement ordered upstream-to-final-VLESS chaining and upstream-socket routing.
 
-Exit criteria: written engine decision, license review, and platform capability matrix.
+Exit criteria: engine decision backed by immutable version evidence, license review, platform capability matrix, chain topology support, and documented risks.
 
-## Phase 2 — native application shells
+## Phase 2 — shared contracts and first vertical slice
 
-Windows:
-- [ ] Desktop shell and OPHANUT-specific bundle identifier.
-- [ ] Typed frontend-to-native command boundary.
-- [ ] Settings and structured redacted logging.
-- [ ] Narrow privilege/elevation boundary.
-- [ ] Build and packaging pipeline.
+- [ ] Define typed engine and platform ports in Rust.
+- [ ] Define versioned profile/capability schema, including ordered egress hops and final exit policy.
+- [ ] Prototype Rust/Kotlin bridge (JNI vs UniFFI) and measure complexity, size, and overhead.
+- [ ] Prototype one platform's engine start/readiness/stop/cancel lifecycle.
+- [ ] Prototype first-hop → final VLESS routing and prove the final session's upstream socket traverses the first hop.
+- [ ] Verify route/DNS transaction, IPv4/IPv6 handling, kill-switch/firewall policy, and rollback under failure.
+- [ ] Add lifecycle, cancellation, leak/fail-closed, and cleanup tests.
+
+Exit criteria: a repeatable real chained tunnel proves the intended final egress and deterministic fail-closed cleanup on one platform. No UI may claim Connected before full-chain readiness and reachability verification.
+
+## Phase 3 — balanced client shells and profile workflows
 
 Android:
-- [ ] Native application shell and OPHANUT-owned application ID.
-- [ ] VPN consent and service lifecycle skeleton.
-- [ ] Foreground notification and cleanup behavior.
-- [ ] API/ABI compatibility checks and Android CI.
-- [ ] Signing key kept outside source control.
+- [ ] Native Kotlin/Compose app shell, OPHANUT-owned application ID.
+- [ ] VpnService consent, foreground notification, lifecycle, and stop behavior.
+- [ ] Lifecycle-aware state collection and accessible connection dashboard.
 
-Exit criteria: both shells build and launch; neither advertises a VPN connection before engine integration.
+Windows:
+- [ ] Tauri v2 shell with small TypeScript frontend and OPHANUT-owned bundle identity.
+- [ ] Typed command/event boundary and narrow privilege/elevation path.
+- [ ] TUN/route/DNS adapter and deterministic rollback.
 
-## Phase 3 — profiles and configuration
+Shared:
+- [ ] Profile creation, import/export, validation, secure persistence, and migration.
+- [ ] Ordered chain profiles, final-egress selection, and explicit chain status.
+- [ ] Basic settings, redacted diagnostics, connection state, and traffic counters.
+- [ ] Android/Windows build and packaging pipelines.
 
-- [ ] Versioned profile schema.
-- [ ] Parser/validator with malformed-input and size-limit tests.
-- [ ] Local persistence and migration.
-- [ ] Safe import/export.
-- [ ] Subscription refresh with TLS, timeouts, limits, and last-known-good rollback.
-- [ ] Secret redaction.
+Exit criteria: both clients build; supported profiles can be managed; the first verified connection path works without direct-path leaks or stale routes.
 
-Exit criteria: profile round-trip and migration tests pass; invalid input rejected safely; secrets not exposed.
+## Phase 4 — second platform parity and reliability
 
-## Phase 4 — first end-to-end connection
-
-- [ ] Engine adapter interface.
-- [ ] Integrate selected engine on one platform.
-- [ ] Verify native payload provenance and integrity.
-- [ ] Session start/stop/cancel and readiness signaling.
-- [ ] Bounded reachability verification.
-- [ ] Transactional route setup and rollback.
-- [ ] Startup failure, disconnect, crash recovery, and repeated connect/disconnect tests.
-
-Exit criteria: real tunnel works in controlled tests and cleans up after cancellation/failure.
-
-## Phase 5 — second platform and parity
-
-- [ ] Integrate engine on second platform.
-- [ ] Platform-specific routing and permission behavior.
+- [ ] Bring the second platform to the same tested engine lifecycle and chained egress behavior.
 - [ ] Cross-platform profile compatibility tests.
-- [ ] Document capability gaps and platform differences.
+- [ ] Reconnect/backoff and failure recovery, fail-closed during incomplete chain.
+- [ ] Network-change, sleep/resume, DNS, IPv4/IPv6, and UDP test matrix.
+- [ ] Document platform-specific capability gaps.
 
-Exit criteria: core workflows work on both platforms with documented differences.
+Exit criteria: core and chain workflows are integration-tested on both platforms with documented differences.
 
-## Phase 6 — advanced features
+## Phase 5 — advanced user-facing capabilities
 
-- [ ] Smart Connect probes, ranking, timeouts, cancellation.
-- [ ] Latency/reachability diagnostics.
-- [ ] Reconnect/backoff.
-- [ ] Traffic counters and session history.
-- [ ] Split tunneling.
-- [ ] Capability-driven protocol/transport selector.
-- [ ] Persian/RTL and accessibility verification.
+- [ ] Smart Connect probes, ranking, timeouts, cancellation, and cache invalidation.
+- [ ] Latency/reachability diagnostics and session history.
+- [ ] Split tunneling only where platform support and leak tests pass.
+- [ ] Capability-driven protocol/transport and egress-chain selection.
+- [ ] External egress-IP verification with timestamp and honest static-IP status.
+- [ ] Persian RTL, English LTR, accessibility, and localization QA.
 
-Exit criteria: integration-tested features accurately reflect platform support.
+Exit criteria: each advertised feature has platform-specific integration evidence.
 
-## Phase 7 — updates and release hardening
+## Phase 6 — performance and release hardening
 
-- [ ] OPHANUT-owned release metadata and endpoints.
-- [ ] Signed update manifest and artifact digest verification.
-- [ ] Key rotation and rollback protection.
-- [ ] Android package signature continuity.
-- [ ] Windows installer signing and provenance.
-- [ ] Privacy policy and diagnostic consent.
-- [ ] Dependency/license inventory and security review.
-- [ ] Staged beta and rollback plan.
+- [ ] Establish repeatable idle, connected, reconnect, chained-connected, and UI interaction baselines.
+- [ ] Profile app/UI, shared core, each engine/hop, and OS networking separately.
+- [ ] Optimize measured bottlenecks; avoid background polling and unbounded logs.
+- [ ] OPHANUT-owned signed update metadata and artifact digest verification.
+- [ ] Key rotation, rollback protection, dependency/license inventory, and security review.
+- [ ] Reproducible builds, staged beta, rollback plan, and release checklist.
 
-Exit criteria: reproducible, signed, verified, documented, tested release artifacts.
+Exit criteria: signed, verified, reproducible release artifacts; performance results and known limitations published.
 
 ## Not approved by default
 
 - Reusing reference-project trademarks or visual assets.
 - Shipping unreviewed third-party binaries.
+- Bundling multiple engines without a documented capability gap.
 - Collecting analytics by default.
-- Claiming anonymity, guaranteed censorship circumvention, or perfect security.
+- Claiming anonymity, guaranteed censorship circumvention, zero leaks, or perfect security without a defined threat model and platform-specific evidence.
+- Claiming a static IP solely because a profile uses VLESS.

@@ -1,127 +1,106 @@
 # OPHANUT — AI continuation handoff
 
-> Read this first when taking over the repository. This is an operational handoff, not a substitute for checking the live repository. Always verify GitHub state before editing.
+> Operational handoff only. Always verify the live GitHub state before editing or making implementation claims.
 
 ## 1. Current snapshot
 
 - Repository: https://github.com/elyadgh/ophanut
-- Product: OPHANUT
-- Platforms: Android and Windows
-- Project type: independent VPN/networking client; not a fork.
-- Last verified main commit when this handoff was authored: `6dd3a097cea1c4654afc59f406c1442ddd6331e7`
-- Current known state: Phase 1 — product requirements and networking-engine evaluation.
-- Latest verified main CI for that SHA: GitHub Actions run `50341696167`, completed successfully. Formatting, Rust unit tests, and Clippy all passed.
-- Open PRs at snapshot time: none.
-- Product is **not a usable VPN client yet**. No tunnel or platform app exists.
+- Product: independent Android + Windows networking/VPN client.
+- Main branch is the stable integration branch.
+- Current work: documentation PR #5, branch `docs/aethon-inspired-architecture`, draft/open and not merged.
+- PR: https://github.com/elyadgh/ophanut/pull/5
+- Product is **not a usable VPN client yet**. No platform app, tunnel, or selected engine exists.
+- At PR creation, base main SHA was `9d3f242a476d6af1ff52aa5ea4979f026a065a5b`; the original PR head was `d34d97bfedfce2e8d9bcaf32fb4f4b057c0c9a73`. Check live refs for current values.
 
-This snapshot is historical once main advances. Start every session by checking the actual latest main SHA, open PRs, and CI.
+## 2. Owner-approved decisions (2026-12-19)
 
-## 2. Owner intent and product requirements
+- Android UI: native Kotlin + Jetpack Compose.
+- Windows UI: Tauri v2 + small TypeScript frontend.
+- Shared product/domain/application policy: Rust core.
+- Engine strategy: **compatible** — audit Aether Core and Xray first, prioritizing compatibility with the Aethon-adjacent ecosystem and intended profiles. This is not a decision to bundle both engines; select the smallest engine set that passes the requirements.
+- Version 1 priority: **balanced** — reliable core connectivity/profile workflows, minimal polished UI, and measured resource use; defer exhaustive parity until the base workflow is stable.
+- JNI vs UniFFI: prototype and measure before choosing.
+- Distribution: personal/free use, no commercial sale planned, copyleft acceptable in principle. This does not waive license obligations. Keep OPHANUT original code Apache-2.0 unless a reviewed ADR changes it.
 
-The owner wants a high-quality, advanced, original application for Android and Windows, with:
-- Profile management and import/export.
-- Subscription management.
-- Protocol/transport selection based only on real engine/platform capability.
-- Smart Connect and explainable candidate ranking.
-- Latency/reachability diagnostics.
-- Connection state, traffic statistics, and history.
-- Split tunneling where the OS safely supports it.
-- Independent branding, application IDs, signing identities, update metadata, and release process.
-- Persian localization and RTL support.
-
-Distribution preference clarified by the owner:
-- Personal/free use; no commercial sale or monetization is planned.
-- Copyleft licensing is acceptable in principle.
-- This does not waive any license obligations. Keep OPHANUT's existing Apache-2.0 license for original code unless a deliberate, documented decision changes it. Review exact upstream tags, transitive dependencies, notices, and distribution/source obligations before integration.
-- Do not ask the owner again to choose between commercial/proprietary and open-source distribution unless the owner changes this preference.
+Authoritative decision: `docs/decisions/0003-aethon-class-product-architecture.md`.
 
 ## 3. What exists now
 
 ### Rust core
-- `core/Cargo.toml`: package `ophanut-core`, version `0.1.0`, edition 2021, Apache-2.0.
+- `core/Cargo.toml`: package `ophanut-core`, version 0.1.0, edition 2021, Apache-2.0.
 - `core/src/lib.rs`: platform-neutral domain primitives:
-  - `Platform`, `Protocol`, `Transport`, `ConnectionState`
-  - guarded connection state transitions
-  - `ConnectionProfile` and basic blank-ID/name validation
-  - `LatencyMeasurement`, `TrafficCounters`, `CandidateScore`
-  - deterministic `compare_candidates`
-  - 7 unit tests
-- `.github/workflows/core-ci.yml`: stable Rust CI for fmt, test, and Clippy.
+  - Platform, Protocol, Transport, ConnectionState
+  - guarded connection-state transitions
+  - ConnectionProfile validation
+  - latency and traffic counter structs
+  - deterministic Smart Connect candidate ordering
+  - seven unit tests
+- `.github/workflows/core-ci.yml`: stable Rust fmt/test/Clippy workflow.
 
 ### Documentation
-- Architecture: system overview, lifecycle, platform boundaries, data/configuration.
+- System architecture, lifecycle, platform boundaries, data/configuration.
 - Project status, roadmap, development, security, release checklist.
-- Preliminary engine comparison in `docs/ENGINE_EVALUATION.md`.
-- Decisions in `docs/decisions/`.
+- Preliminary engine evaluation.
+- ADR 0003 and Aethon behavior audit/target architecture in PR #5.
+- Updated compatibility-first next task in PR #5.
 
-### Verified quality gate
-For main SHA `6dd3a097cea1c4654afc59f406c1442ddd6331e7`, workflow run `50341696167` completed successfully:
-- `cargo fmt --manifest-path core/Cargo.toml -- --check`
-- `cargo test --manifest-path core/Cargo.toml`
-- `cargo clippy --manifest-path core/Cargo.toml --all-targets -- -D warnings`
+### Historical CI evidence
+Main SHA `6dd3a097cea1c4654afc59f406c1442ddd6331e7` passed workflow run `50341696167`:
+- cargo fmt check
+- 7 Rust unit tests
+- Clippy with warnings denied
 
-The CI result confirms the current small Rust core only. It does not mean Android/Windows builds or VPN integration have been tested.
+This is historical evidence for that Rust core snapshot only. Do not claim the current PR head or Android/Windows builds passed without fresh CI.
 
 ## 4. What does NOT exist
 
-Do not imply any of these have been implemented:
-- Android Gradle project, manifest, Activity, or `VpnService`.
-- Windows desktop shell, Tauri project, Windows service, TUN driver integration, or route manager.
-- VPN/TUN packet forwarding or any working connection.
+- Android Gradle project, manifest, Activity, or VpnService.
+- Windows Tauri shell, Windows service, TUN integration, or route manager.
+- VPN/TUN packet forwarding or working VPN connection.
 - Selected, pinned, downloaded, built, or bundled networking engine.
-- Profile persistence, encryption at rest, import/export, or subscription parser.
-- Smart Connect probe scheduler or real latency test.
-- Split tunneling.
-- Updater, signed update manifest, signing-key management, telemetry pipeline.
+- Profile persistence, secure import/export, subscription parser/refresh.
+- Smart Connect probe scheduler, real latency probes, split tunneling.
+- Updater, signed update manifest, signing-key management.
 - Android/Windows build pipelines or APK/MSI/EXE artifacts.
 
 ## 5. Architecture constraints
 
 - Keep `ophanut-core` free of OS APIs, UI frameworks, filesystem, network I/O, and concrete engine dependencies.
-- Define typed adapter boundaries for platform and engine operations.
-- A single owner controls each connection session lifecycle.
-- Support timeout, cancellation, readiness checks, and deterministic cleanup.
-- Process launch/TUN creation alone is not proof of connectivity.
-- Route/DNS changes must be transactional and rolled back on failure or stop.
+- Define typed engine/platform ports.
+- One session owner controls cancellation, engine handles/processes, tunnel, route/DNS state, readiness, and cleanup.
+- Process launch or interface creation is not proof of connectivity.
+- Do not show Connected until tunnel readiness and bounded reachability succeed.
+- Route/DNS changes must be transactional and restored after stop/failure.
 - Secrets and subscription credentials must be redacted from logs.
-- UI must expose only capabilities genuinely supported by the selected engine and platform.
-- Keep all identifiers, branding, package IDs, signing, update and release infrastructure OPHANUT-owned.
+- UI exposes only capabilities verified for the engine/platform combination.
+- Keep OPHANUT branding, IDs, signing, update, and release infrastructure independent.
+- Do not bundle multiple engines without an evidenced requirement gap.
+- Profile and connection workflows precede Smart Connect and split tunneling.
 
-## 6. Engine evaluation state
+## 6. Engine evaluation status
 
-Candidates in the preliminary comparison:
-- sing-box — broad documented multi-protocol and Android/Windows client coverage; GPL-3.0-or-later and upstream naming restrictions need exact review.
-- Xray-core — MPL-2.0; Android VpnService/gomobile and Windows TUN notes exist; protocol coverage differs.
-- Mihomo — broad protocol feature set, but license metadata conflict must be resolved from exact source/tag and dependency inventory.
-- WireGuard — mature dedicated protocol implementation, not a general multi-protocol engine.
+No engine is selected. Follow `docs/NEXT_TASK.md`:
+1. Resolve exact Aether Core version/commit used by the audited Aethon release.
+2. Audit Aether Core source, dependencies, licenses, provenance, security, Android VpnService/TUN, and Windows TUN/route/DNS lifecycle.
+3. Repeat for Xray-core and compare exact required profile/protocol/transport/security combinations.
+4. Use sing-box as a fallback comparator only if a mandatory gap is evidenced; keep Mihomo conditional pending license discrepancy resolution; WireGuard may be a dedicated adapter.
+5. Write a separate engine-selection ADR.
+6. Prototype start/readiness/stop/cancel/failure cleanup and route rollback before bundling any engine.
 
-No engine has been selected or integrated. The owner's non-commercial intent means copyleft is acceptable in principle, so the previous commercial/proprietary distribution question is no longer a blocker. Technical fit, exact-version license compliance, security, provenance, maintenance, and real platform lifecycle proof remain mandatory.
+## 7. Git workflow
 
-## 7. Exact next work
+- Start every task by checking latest main SHA, open PRs, and relevant CI.
+- Use focused feature branches and PRs; no direct main pushes, force pushes, or rewritten commits.
+- Update status, roadmap, handoff, architecture docs, and ADRs together when decisions/status change.
+- Review PR diffs and run applicable checks. Do not claim unrun tests passed.
+- Do not merge this PR unless the owner explicitly approves the merge in the conversation.
+- After merge, verify merged state, main SHA, and post-merge CI, then update this handoff.
 
-Follow `docs/NEXT_TASK.md`. In short:
+## 8. Start-of-session checklist
 
-1. Inspect latest main, PRs, workflow runs, and repository tree.
-2. Complete a source-backed, exact-version audit of sing-box and Xray-core first (Mihomo only after resolving its license discrepancy). Do not rely on repository badges or the preliminary comparison alone.
-3. Check supported protocol/transport requirements against the owner's intended server profiles; record unknowns instead of guessing.
-4. Compare engine lifecycle interfaces, Android VpnService/TUN handoff, Windows TUN/route handling, process supervision, readiness, cancellation, cleanup, and packaging.
-5. Create/update an ADR with a justified engine recommendation. Do not bundle or copy engine source before the ADR and compliance review.
-6. After the engine decision, prototype the smallest isolated lifecycle integration on one platform with tests for start, readiness, stop, cancellation, failure rollback, DNS, IPv4/IPv6, UDP, sleep/resume, and network changes.
-7. Continue with small PRs; review and merge only after all applicable CI checks pass.
-
-## 8. Git workflow and owner authorization
-
-- Use feature branches from latest main; no direct main pushes and no force pushes.
-- Open focused PRs and include tests, risks, and limitations.
-- Owner explicitly requested that every addition be reviewed and merged instead of accumulating.
-- Routine merge is authorized after a real review and green applicable CI. Do not merge red, unreviewed, or uncertain changes.
-- After merge, verify PR merged state and post-merge CI; update this handoff with the new main SHA and actual status.
-
-## 9. Start-of-session checklist
-
-- [ ] Read `AGENTS.md`, this file, `PROJECT_STATUS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, and relevant ADRs.
-- [ ] Fetch latest main SHA and compare it to the snapshot above.
-- [ ] List open PRs and inspect any in-progress work before creating a branch.
-- [ ] Check latest CI result for main.
-- [ ] Read the exact files/code relevant to the next task.
-- [ ] State what is implemented versus planned; do not overclaim.
+- [ ] Read AGENTS.md, this handoff, PROJECT_STATUS.md, PROJECT_CONTEXT.md, ROADMAP.md, and relevant ADRs.
+- [ ] Fetch latest main SHA and compare it with this snapshot.
+- [ ] List open PRs and inspect in-progress work.
+- [ ] Check CI for main and current PR head.
+- [ ] Read exact files/code relevant to the next task.
+- [ ] Distinguish implemented, documented, locally tested, CI-tested, and released functionality.
