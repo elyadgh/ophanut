@@ -4,7 +4,7 @@ This file is the actionable queue for the next AI/developer session. Update it w
 
 ## Objective
 
-Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The core parser and source documentation are merged in PR #7 (squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`); the next work is the HTTPS updater, digest verification, real-source validation, and concrete last-known-good persistence.
+Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The parser/source documentation are merged in PR #7; PR #9 adds platform-neutral refresh orchestration. The next work is a concrete HTTP adapter, real SHA-256 provider, durable atomic store, and full-source validation.
 
 ## Current verified foundation
 
@@ -14,18 +14,21 @@ Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The c
 - Core parser and atomic-store boundary are in main via PR #7, squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`.
 - Post-merge CI run `50498844276` passed formatting, 33 tests, and Clippy.
 - The parser validates the SHA-256 field format only; it does not compute or authenticate the digest.
-- No actual live dataset is bundled and no concrete storage adapter exists yet.
+- PR #9 adds injected source/digest/store ports and validates response metadata, address family, overlaps, and storage handoff; CI is pending.
+- No actual live dataset is bundled, no concrete HTTP client or SHA-256 implementation exists, and no durable storage adapter exists yet.
 
 ## Work sequence
 
-1. Refresh latest main, open PRs, PR #7, and CI before editing.
-2. Implement an updater outside `ophanut-core`:
-   - HTTPS only; restrict redirects to the approved IPdeny host.
-   - strict connect/read deadlines and bounded response sizes;
+1. Refresh latest main, open PRs, PR #9, and CI before editing.
+2. Review/merge PR #9 after its CI and code review pass.
+3. Implement a concrete HTTP adapter outside `ophanut-core`:
+   - HTTPS only; reject redirects that change either requested URL;
+   - strict connect/read deadlines and streaming response caps;
    - fetch IPv4 and IPv6 source files independently;
-   - deterministic byte composition and SHA-256 verification before parsing;
+   - compute SHA-256 over the deterministic combined source bytes and retain it for read-back integrity (not as upstream authentication);
    - UTC retrieval time, monotonic dataset version, and source attribution.
-3. Validate the full current source lists:
+4. Implement concrete durable atomic storage and read-back digest verification.
+5. Validate the full current source lists:
    - parse every IPv4 and IPv6 prefix;
    - record line/prefix counts, canonicalization changes, duplicates, and overlap report;
    - fail refresh on unexpected overlaps or material count regressions unless reviewed.
@@ -34,8 +37,8 @@ Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The c
    - flush and read back;
    - atomically swap active snapshot only after validation;
    - preserve the last-known-good snapshot on every failure path.
-5. Add failure-injection tests for HTTP errors, timeout, oversized response, bad digest, malformed CIDR, unexpected overlaps, disk-full/write failure, and interrupted replacement.
-6. Update source metadata, project status, roadmap, and handoff; merge only after review and green CI.
+7. Add failure-injection tests for HTTP errors, timeout, oversized response, bad digest output, malformed CIDR, wrong family, unexpected overlaps, disk-full/write failure, and interrupted replacement.
+8. Update source metadata, project status, roadmap, and handoff; merge only after review and green CI.
 
 ## After A2
 
