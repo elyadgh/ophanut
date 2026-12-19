@@ -269,6 +269,10 @@ pub enum DatasetRefreshError<FetchError, StoreError> {
     InvalidUtf8 {
         family: SourceFileKind,
     },
+    InvalidZoneFile {
+        family: SourceFileKind,
+        error: ZoneFileError,
+    },
     InvalidBuildMetadata,
     MissingAddressFamily,
     CombinedPayloadTooLarge,
@@ -338,6 +342,19 @@ where
         }
     })?;
 
+    validate_zone_family(ipv4_text, SourceFileKind::Ipv4).map_err(|error| {
+        DatasetRefreshError::InvalidZoneFile {
+            family: SourceFileKind::Ipv4,
+            error,
+        }
+    })?;
+    validate_zone_family(ipv6_text, SourceFileKind::Ipv6).map_err(|error| {
+        DatasetRefreshError::InvalidZoneFile {
+            family: SourceFileKind::Ipv6,
+            error,
+        }
+    })?;
+
     let mut source_payload = Vec::with_capacity(ipv4.body.len() + ipv6.body.len() + 1);
     source_payload.extend_from_slice(&ipv4.body);
     source_payload.push(b'\n');
@@ -376,6 +393,38 @@ where
         .replace_atomically(candidate.clone())
         .map_err(DatasetRefreshError::Storage)?;
     Ok(candidate)
+}
+
+fn validate_zone_family(
+    text: &str,
+    expected: SourceFileKind,
+) -> Result<(), ZoneFileError> {
+    let mut prefix_count = 0usize;
+    for (index, raw_line) in text.lines().enumerate() {
+        let line = raw_line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let line_number = index + 1;
+        let cidr = parse_canonical_cidr(line)
+            .map_err(|error| ZoneFileError::InvalidCidr {
+                line: line_number,
+                error,
+            })?
+            .ok_or(ZoneFileError::InvalidPrefix { line: line_number })?;
+        let family_matches = matches!(
+            (expected, cidr.network()),
+            (SourceFileKind::Ipv4, IpAddr::V4(_)) | (SourceFileKind::Ipv6, IpAddr::V6(_))
+        );
+        if !family_matches {
+            return Err(ZoneFileError::WrongAddressFamily { line: line_number });
+        }
+        prefix_count += 1;
+    }
+    if prefix_count == 0 {
+        return Err(ZoneFileError::Empty);
+    }
+    Ok(())
 }
 
 fn validate_source_response(
@@ -910,6 +959,65 @@ mod tests {
     }
 
     #[test]
+    fn refresh_pipeline_rejects_wrong_address_family_in_source_file() {
+        let mut source = fake_source(b"2001:db8::/32\n", b"2001:db8:1::/48\n");
+        let mut store = MemoryStore::default();
+
+        assert_eq!(
+            refresh_ipdeny_dataset(
+                &mut source,
+                &fake_hasher(),
+                &mut store,
+                build_metadata()
+            ),
+            Err(DatasetRefreshError::InvalidZoneFile {
+                family: SourceFileKind::Ipv4,
+                error: ZoneFileError::WrongAddressFamily { line: 1 }
+            })
+        );
+        assert!(store.current.is_none());
+    }
+
+    #[test]
+    fn refresh_pipeline_rejects_empty_family_file() {
+        let mut source = fake_source(b"\n# no IPv4 prefixes\n", b"2001:db8::/32\n");
+        let mut store = MemoryStore::default();
+
+        assert_eq!(
+            refresh_ipdeny_dataset(
+                &mut source,
+                &fake_hasher(),
+                &mut store,
+                build_metadata()
+            ),
+            Err(DatasetRefreshError::InvalidZoneFile {
+                family: SourceFileKind::Ipv4,
+                error: ZoneFileError::Empty
+            })
+        );
+    }
+
+    #[test]
+    fn refresh_pipeline_rejects_wrong_content_type() {
+        let mut source = fake_source(b"192.0.2.0/24\n", b"2001:db8::/32\n");
+        source.responses[0].as_mut().unwrap().content_type = "application/json".into();
+        let mut store = MemoryStore::default();
+
+        assert_eq!(
+            refresh_ipdeny_dataset(
+                &mut source,
+                &fake_hasher(),
+                &mut store,
+                build_metadata()
+            ),
+            Err(DatasetRefreshError::InvalidResponse {
+                family: SourceFileKind::Ipv4,
+                error: SourceResponseError::InvalidContentType
+            })
+        );
+    }
+
+    #[test]
     fn refresh_pipeline_rejects_cross_host_redirect() {
         let mut source = fake_source(b"192.0.2.0/24\n", b"2001:db8::/32\n");
         source.responses[0].as_mut().unwrap().final_url = "https://evil.example/ir.zone".into();
@@ -1006,8 +1114,8 @@ mod tests {
     #[test]
     fn refresh_pipeline_rejects_overlaps_before_storage() {
         let mut source = fake_source(
-            b"192.0.2.0/24\n",
-            b"192.0.2.0/25\n2001:db8::/32\n",
+            b"192.0.2.0/24\n192.0.2.0/25\n",
+            b"2001:db8::/32\n",
         );
         let mut store = MemoryStore::default();
 
