@@ -132,9 +132,7 @@ impl CidrDataset {
                         "retrieved_at" => retrieved_at = Some(value),
                         "source_sha256" => source_sha256 = Some(value),
                         other => {
-                            return Err(DatasetParseError::UnsupportedMetadataKey(
-                                other.to_owned(),
-                            ))
+                            return Err(DatasetParseError::UnsupportedMetadataKey(other.to_owned()))
                         }
                     }
                 }
@@ -217,10 +215,7 @@ pub enum RefreshError<E> {
     Storage(E),
 }
 
-fn required(
-    value: Option<String>,
-    key: &'static str,
-) -> Result<String, DatasetParseError> {
+fn required(value: Option<String>, key: &'static str) -> Result<String, DatasetParseError> {
     value
         .filter(|value| !value.trim().is_empty())
         .ok_or(DatasetParseError::MissingMetadata(key))
@@ -272,12 +267,24 @@ fn is_utc_timestamp(value: &str) -> bool {
         return false;
     }
 
-    let Ok(year) = value[0..4].parse::<u32>() else { return false };
-    let Ok(month) = value[5..7].parse::<u32>() else { return false };
-    let Ok(day) = value[8..10].parse::<u32>() else { return false };
-    let Ok(hour) = value[11..13].parse::<u32>() else { return false };
-    let Ok(minute) = value[14..16].parse::<u32>() else { return false };
-    let Ok(second) = value[17..19].parse::<u32>() else { return false };
+    let Ok(year) = value[0..4].parse::<u32>() else {
+        return false;
+    };
+    let Ok(month) = value[5..7].parse::<u32>() else {
+        return false;
+    };
+    let Ok(day) = value[8..10].parse::<u32>() else {
+        return false;
+    };
+    let Ok(hour) = value[11..13].parse::<u32>() else {
+        return false;
+    };
+    let Ok(minute) = value[14..16].parse::<u32>() else {
+        return false;
+    };
+    let Ok(second) = value[17..19].parse::<u32>() else {
+        return false;
+    };
 
     let leap_year = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
     let days_in_month = match month {
@@ -288,10 +295,7 @@ fn is_utc_timestamp(value: &str) -> bool {
         _ => return false,
     };
 
-    (1..=days_in_month).contains(&day)
-        && hour <= 23
-        && minute <= 59
-        && second <= 59
+    (1..=days_in_month).contains(&day) && hour <= 23 && minute <= 59 && second <= 59
 }
 
 fn parse_canonical_cidr(value: &str) -> Result<Option<IpCidr>, CidrError> {
@@ -457,10 +461,7 @@ mod tests {
 
     #[test]
     fn deduplicates_canonical_prefixes_and_reports_count() {
-        let input = VALID.replace(
-            "192.0.2.17/24",
-            "192.0.2.17/24\n192.0.2.99/24",
-        );
+        let input = VALID.replace("192.0.2.17/24", "192.0.2.17/24\n192.0.2.99/24");
         let dataset = CidrDataset::parse(&input).unwrap();
         assert_eq!(dataset.prefixes.len(), 2);
         assert_eq!(dataset.duplicate_count, 1);
@@ -468,10 +469,7 @@ mod tests {
 
     #[test]
     fn reports_overlapping_prefixes() {
-        let input = VALID.replace(
-            "192.0.2.17/24",
-            "192.0.2.0/24\n192.0.2.0/25",
-        );
+        let input = VALID.replace("192.0.2.17/24", "192.0.2.0/24\n192.0.2.0/25");
         let dataset = CidrDataset::parse(&input).unwrap();
         assert_eq!(dataset.overlap_report.overlapping_prefix_count, 1);
         assert_eq!(dataset.overlap_report.examples.len(), 1);
@@ -503,10 +501,7 @@ mod tests {
 
     #[test]
     fn rejects_duplicate_metadata_keys() {
-        let input = VALID.replace(
-            "# country=IR",
-            "# country=IR\n# country=US",
-        );
+        let input = VALID.replace("# country=IR", "# country=IR\n# country=US");
         assert_eq!(
             CidrDataset::parse(&input),
             Err(DatasetParseError::DuplicateMetadataKey("country".into()))
@@ -551,10 +546,7 @@ mod tests {
         }
         impl DatasetStore for MemoryStore {
             type Error = ();
-            fn replace_atomically(
-                &mut self,
-                candidate: CidrDataset,
-            ) -> Result<(), Self::Error> {
+            fn replace_atomically(&mut self, candidate: CidrDataset) -> Result<(), Self::Error> {
                 self.current = Some(candidate);
                 Ok(())
             }
