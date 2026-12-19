@@ -3,7 +3,8 @@
 Last updated: 2026-12-19  
 Repository: elyadgh/ophanut  
 Smart Router squash merge: `049f75f85f25d003301718dea12555b443a301d7` (PR #6)  
-CIDR dataset foundation squash merge: `7d260e932277371dc0f75f91fc1ecf3504b8ceeb` (PR #7)
+CIDR dataset foundation squash merge: `7d260e932277371dc0f75f91fc1ecf3504b8ceeb` (PR #7)  
+Refresh orchestration squash merge: `66773dfdc3afbab5b6c98ba3033edca94a767482` (PR #9)
 
 ## Executive status
 
@@ -26,7 +27,7 @@ CIDR dataset foundation squash merge: `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`
 - Basic connection-profile validation.
 - Latency and traffic-counter data structures.
 - Deterministic candidate ordering helper for Smart Connect.
-- Thirty-three Rust unit tests in main (including 11 Smart Router policy tests and 15 CIDR dataset tests).
+- Forty-nine Rust unit tests in main (including 11 Smart Router policy tests and 30 CIDR dataset tests).
 - GitHub Actions CI for formatting, Rust unit tests, and Clippy.
 - Architecture, development, security, release, and reference-audit documentation.
 - Preliminary Android/Windows engine comparison in `docs/ENGINE_EVALUATION.md`.
@@ -40,11 +41,11 @@ CIDR dataset foundation squash merge: `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`
 - PR #7 merged via squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`; post-merge CI run `50498844276` passed formatting, all 33 Rust tests, and Clippy with warnings denied.
 - The parser and orchestration are not themselves a concrete downloader or persistent store. No full source dataset is bundled; concrete HTTP transport, a real SHA-256 provider, durable atomic persistence, and scheduled refresh remain pending.
 
-## In review in PR #9 — refresh orchestration
+## Implemented in main — refresh orchestration
 
 - Adds injected `DatasetSource`, `Sha256Provider`, and `DatasetStore` boundaries plus `refresh_ipdeny_dataset`.
 - Orchestrates IPv4/IPv6 fetch, HTTP status/content-type/size checks, exact final-URL enforcement, UTF-8 and address-family validation, digest generation, dataset parsing, overlap rejection, and atomic-store handoff.
-- Adds failure-path tests for redirects, bad responses, oversized files, invalid UTF-8, wrong address family, overlaps, fetch failures, invalid digest output, and store failures. PR #9 head CI run `50500502574` passed formatting, all 49 Rust tests, and Clippy with warnings denied.
+- Adds failure-path tests for redirects, bad responses, oversized files, invalid UTF-8, wrong address family, overlaps, fetch failures, invalid digest output, and store failures. PR #9 merged via `66773df`; post-merge CI run `50500734469` passed formatting, all 49 Rust tests, and Clippy with warnings denied.
 - This is still a platform-neutral orchestration layer. It does not provide an actual HTTP client, cryptographic implementation, durable store, scheduler, or live-data validation.
 
 ## Not implemented
@@ -69,9 +70,9 @@ CIDR dataset foundation squash merge: `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`
 | Repository and architecture docs | Done | Current main tree inspected |
 | Reference architecture review | Partial | First-pass review only; not a full security audit |
 | Rust unit tests authored | Done | `core/src/lib.rs` and `core/src/ip_dataset.rs` |
-| Rust formatting | Passed | PR #6 run `50484105110`; PR #7 post-merge run `50498844276` |
-| Rust unit tests executed | Passed | PR #6: 18; main after PR #7: 33 passed in run `50498844276` |
-| Rust Clippy | Passed | PR #6 and PR #7 post-merge run `50498844276`; warnings denied |
+| Rust formatting | Passed | PR #6, PR #7 post-merge `50498844276`, PR #9 post-merge `50500734469` |
+| Rust unit tests executed | Passed | PR #6: 18; after PR #7: 33; main after PR #9: 49 in run `50500734469` |
+| Rust Clippy | Passed | PR #6, PR #7, and PR #9 post-merge run `50500734469`; warnings denied |
 | Android build | Not started | Android module does not exist |
 | Windows build | Not started | Desktop module does not exist |
 | Engine/dependency audit | Partial | Preliminary comparison only; exact-version audit pending |
@@ -79,12 +80,11 @@ CIDR dataset foundation squash merge: `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`
 
 ## Immediate next tasks
 
-1. Review and merge PR #9 only after its CI and code review pass.
-2. Implement a concrete HTTPS source adapter that enforces timeouts, response streaming limits, IPdeny URL restrictions, and conservative refresh cadence.
-3. Add a reviewed SHA-256 implementation and a durable atomic store with read-back digest checks and last-known-good preservation.
-4. Run the pipeline against the full live IPv4/IPv6 source files; record duplicate/overlap counts and reject unexpected overlap changes.
-5. Finish A2 acceptance and merge only after review and green CI.
-6. Then resume exact-version source, license, dependency, provenance, security, and platform-lifecycle audits for sing-box and Xray-core; resolve Mihomo's license discrepancy before considering it.
+1. Implement a concrete HTTPS source adapter that enforces timeouts, response streaming limits, exact IPdeny URL restrictions, and conservative 0.5–1 second request spacing.
+2. Add a reviewed SHA-256 implementation and a durable atomic store with read-back digest checks, monotonic version enforcement, and last-known-good preservation.
+3. Run the pipeline against the full live IPv4/IPv6 source files; record duplicate/overlap counts and reject unexpected overlap changes.
+4. Finish A2 acceptance only after full-source validation and platform storage tests pass.
+5. Then resume exact-version source, license, dependency, provenance, security, and platform-lifecycle audits for sing-box and Xray-core; resolve Mihomo's license discrepancy before considering it.
 
 Detailed next action: [docs/NEXT_TASK.md](NEXT_TASK.md). AI session handoff: [docs/AI_HANDOFF.md](AI_HANDOFF.md).
 
