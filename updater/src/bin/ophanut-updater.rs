@@ -149,10 +149,7 @@ mod tests {
     #[test]
     fn help_is_available_without_a_store_directory() {
         for flag in ["help", "-h", "--help"] {
-            assert!(matches!(
-                parse_args(args(&[flag])).unwrap(),
-                Command::Help
-            ));
+            assert!(matches!(parse_args(args(&[flag])).unwrap(), Command::Help));
         }
     }
 
