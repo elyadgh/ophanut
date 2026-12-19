@@ -54,7 +54,7 @@ The parser:
 - reports overlapping prefixes with bounded examples;
 - does not silently remove overlapping-but-not-identical ranges.
 
-The parser and refresh orchestrator are platform-neutral. The concrete adapters now live in the separate `updater/` crate, keeping `ophanut-core` free of network and filesystem dependencies. `HttpIpdenySource` pins the two exact HTTPS URLs, disables redirects, uses 10-second connect and 30-second total request timeouts, enforces a streaming response cap, and waits at least 500 ms between completed downloads. `RealSha256` computes the canonical payload digest. `FileDatasetStore` writes immutable versioned snapshots under an inter-process lock, verifies the digest and parser round-trip before publication, and retains prior snapshots. See `updater/README.md` for the exact recovery model and platform durability caveats.
+The parser and refresh orchestrator are platform-neutral. The concrete adapters now live in the separate `updater/` crate, keeping `ophanut-core` free of network and filesystem dependencies. `HttpIpdenySource` pins the two exact HTTPS URLs, disables redirects, uses 10-second connect and 30-second total request timeouts, enforces a streaming response cap, and waits at least 500 ms between completed downloads. `RealSha256` computes the canonical payload digest. `FileDatasetStore` writes immutable versioned snapshots under an inter-process lock, verifies the digest and parser round-trip before publication, and retains prior snapshots. The one-shot `refresh_once` entry point also serializes refresh attempts across processes sharing the same store directory. See `updater/README.md` for the exact recovery model and platform durability caveats.
 
 ## Refresh and last-known-good contract
 
