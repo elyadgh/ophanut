@@ -28,9 +28,10 @@ Deliver a testable first alpha of destination-based routing policy: configured I
 - [x] Add strict parser validation, canonicalization, duplicate reporting, bounded overlap reporting, and size/line limits.
 - [x] Define the atomic dataset-store boundary; parsing/validation completes before a store is asked to replace its active snapshot.
 - [x] Add platform-neutral refresh orchestration using injected source, SHA-256, and store interfaces; validate HTTP metadata, exact URLs, size, UTF-8, expected address family, and overlap policy before storage.
-- [ ] Implement a concrete HTTPS adapter with timeouts, streaming limits, and conservative refresh cadence.
-- [ ] Provide a real SHA-256 implementation and durable atomic storage with read-back integrity checks and last-known-good retention.
+- [x] Implement a concrete HTTPS adapter with timeouts, streaming limits, exact URL pinning, redirect rejection, and conservative request spacing.
+- [x] Provide a real SHA-256 implementation and immutable versioned filesystem snapshot storage with read-back integrity checks, inter-process locking, and last-known-good retention.
 - [ ] Validate the full live IPv4/IPv6 source lists and record actual duplicate/overlap counts.
+- [ ] Test storage recovery and durability on Windows and Android target filesystems.
 - [ ] Do not hardcode a guessed list of Iranian prefixes.
 
 ### A3 — Rule composition and user configuration
@@ -93,10 +94,10 @@ Merged into main via PR #6 (squash commit `049f75f85f25d003301718dea12555b443a30
 - IPv4/IPv6 CIDR matching and policy decisions
 - 11 Smart Router unit tests pass in CI
 
-A2 parser/source foundation merged via PR #7 (squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`); refresh orchestration merged via PR #9 (squash commit `66773dfdc3afbab5b6c98ba3033edca94a767482`):
+A2 parser/source foundation merged via PR #7 (squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`); refresh orchestration merged via PR #9 (squash commit `66773dfdc3afbab5b6c98ba3033edca94a767482`); concrete updater adapters merged via PR #11 (squash commit `be1a5a167e146e9017680a6ed77468c238f380f4`):
 - `core/src/ip_dataset.rs`: v1 envelope parser, metadata validation, canonicalization, deduplication, overlap report, atomic-store port, injected source/digest ports, and refresh orchestration.
 - `docs/data-sources/README.md`: IPdeny source and update/redistribution contract.
 - `docs/data-sources/IPdeny-Copyrights.txt`: required source notice.
-- The full live IPdeny lists are not vendored yet; concrete transport, real SHA-256 implementation, platform storage, scheduled refresh, and full-source validation remain outstanding.
-- Post-merge CI run `50500734469` passed formatting, all 49 Rust tests, and Clippy.
+- `updater/` contains the pinned HTTPS source adapter, real SHA-256 implementation, and immutable versioned filesystem snapshot store. No live dataset is bundled; scheduled refresh and full-source validation remain outstanding.
+- PR #11 post-merge CI run `50521298001` passed formatting, 49 core tests, 9 updater tests, and Clippy for both crates.
 - Post-merge Core CI run `50498844276` passed formatting, all 33 Rust tests, and Clippy.
