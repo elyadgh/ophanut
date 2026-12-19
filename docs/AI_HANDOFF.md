@@ -114,7 +114,7 @@ No engine has been selected or integrated. The owner's non-commercial intent mea
 Follow `docs/NEXT_TASK.md`. In short:
 
 1. Inspect latest main, PRs, workflow runs, and repository tree.
-2. Finish Alpha A2: merge the CI-validated `updater/` crate, perform a controlled live IPv4/IPv6 dataset validation, and test Windows/Android persistence behavior before claiming cross-platform durability. Then proceed to exact-version engine audits. Do not claim A2 complete from orchestration alone.
+2. Finish Alpha A2: perform a controlled live IPv4/IPv6 dataset validation and test Windows/Android persistence behavior before claiming cross-platform durability. Then proceed to exact-version engine audits. Do not claim A2 complete from orchestration alone.
 3. Check supported protocol/transport requirements against the owner's intended server profiles; record unknowns instead of guessing.
 4. Compare engine lifecycle interfaces, Android VpnService/TUN handoff, Windows TUN/route handling, process supervision, readiness, cancellation, cleanup, and packaging.
 5. Create/update an ADR with a justified engine recommendation. Do not bundle or copy engine source before the ADR and compliance review.
