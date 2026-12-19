@@ -1,15 +1,22 @@
 # OPHANUT — Project status
 
-Last updated: 2026-12-18  
+Last updated: 2026-12-19  
 Repository: elyadgh/ophanut  
-Last verified main SHA before this documentation PR: `6dd3a097cea1c4654afc59f406c1442ddd6331e7`  
-Latest main CI run for that SHA: `50341696167` — success
+Current documentation branch: `docs/aethon-inspired-architecture`  
+Open review: [PR #5](https://github.com/elyadgh/ophanut/pull/5) — draft, not merged  
+Base main SHA at PR creation: `9d3f242a476d6af1ff52aa5ea4979f026a065a5b`  
+PR head SHA at creation: `d34d97bfedfce2e8d9bcaf32fb4f4b057c0c9a73` (new documentation commits have since been added)
 
 ## Executive status
 
-**Phase:** 1 — product requirements and networking-engine evaluation.  
+**Phase:** 1 — approved product architecture; engine evaluation still in progress.  
 **Product readiness:** not usable as a VPN client.  
-**Distribution intent:** personal/free use; no commercial sale or monetization planned; copyleft is acceptable in principle. Current Apache-2.0 license for original OPHANUT code remains unchanged.
+**Owner-approved direction:**
+- Android UI: native Kotlin + Jetpack Compose.
+- Windows UI: Tauri v2 + small TypeScript frontend.
+- Engine strategy: compatibility-first; audit Aether Core and Xray first. Neither is selected yet.
+- Version 1 priority: balanced — reliable core connectivity and profile workflows, minimal polished UI, and measured resource efficiency before exhaustive feature parity.
+- Distribution: personal/free use; copyleft acceptable in principle. Existing Apache-2.0 license for original OPHANUT code remains unchanged.
 
 ## Implemented in the repository
 
@@ -22,8 +29,8 @@ Latest main CI run for that SHA: `50341696167` — success
 - Seven Rust unit tests.
 - GitHub Actions CI for formatting, Rust unit tests, and Clippy.
 - Architecture, development, security, release, and reference-audit documentation.
-- Preliminary Android/Windows engine comparison in `docs/ENGINE_EVALUATION.md`.
-- AI continuation documentation and repository-level AI contributor instructions are being added in this change.
+- Preliminary Android/Windows engine comparison.
+- Owner-approved architecture direction and compatibility-first next-task sequence documented in ADR 0003 and target architecture (in PR #5).
 
 ## Not implemented
 
@@ -44,32 +51,34 @@ Latest main CI run for that SHA: `50341696167` — success
 
 | Check | State | Evidence |
 |---|---|---|
-| Repository and architecture docs | Done | Current main tree inspected |
-| Reference architecture review | Partial | First-pass review only; not a full security audit |
-| Rust unit tests authored | Done | `core/src/lib.rs` |
-| Rust formatting | Passed | Main workflow run `50341696167` |
-| Rust unit tests executed | Passed | Main workflow run `50341696167`; 7 passed |
-| Rust Clippy | Passed | Main workflow run `50341696167`; warnings denied |
+| Rust formatting | Passed on prior main snapshot | Workflow run `50341696167` |
+| Rust unit tests | Passed on prior main snapshot | 7 tests in workflow run `50341696167` |
+| Rust Clippy | Passed on prior main snapshot | Workflow run `50341696167`, warnings denied |
+| Architecture docs | Updated in open PR | PR #5; documentation only |
 | Android build | Not started | Android module does not exist |
 | Windows build | Not started | Desktop module does not exist |
-| Engine/dependency audit | Partial | Preliminary comparison only; exact-version audit pending |
+| Engine/dependency audit | Preliminary only | Exact-version audit pending |
+| Engine integration | Not started | No engine selected or bundled |
 | Release signing | Not started | No signing identity configured |
+
+The historical CI run validates only the Rust core on the main SHA it tested. It does not validate the current PR head, Android/Windows builds, or a working VPN.
 
 ## Immediate next tasks
 
-1. Inspect latest main, open PRs, and CI before beginning.
-2. Complete exact-version source, license, dependency, provenance, security, and platform-lifecycle audits for sing-box and Xray-core; resolve Mihomo's license discrepancy before considering it.
-3. Confirm required protocols/transports from actual intended server/profile use cases; do not infer requirements from enum names.
-4. Record the engine recommendation and alternatives in a dedicated ADR.
-5. Prototype engine lifecycle and TUN integration on one platform before full UI work.
-6. Create independent Windows and Android shells after platform boundaries and engine interface are clear.
+1. Complete exact-version Aether Core audit, including the exact version used by the audited Aethon release.
+2. Complete exact-version Xray-core audit and compare actual required protocol/transport/security combinations.
+3. Confirm Windows and Android support matrices and required profile formats.
+4. Decide whether one engine is sufficient; add another only for a documented capability gap.
+5. Record the engine recommendation in a separate ADR.
+6. Prototype a real engine lifecycle on one platform, including readiness, cancellation, route/DNS rollback, and leak tests.
+7. Only then build out native Android and Tauri Windows shells around proven interfaces.
 
-Detailed next action: [docs/NEXT_TASK.md](NEXT_TASK.md). AI session handoff: [docs/AI_HANDOFF.md](AI_HANDOFF.md).
+Detailed next action: [docs/NEXT_TASK.md](NEXT_TASK.md). Architecture decision: [ADR 0003](decisions/0003-aethon-class-product-architecture.md).
 
 ## Status update rules
 
 - Update this file in the same PR whenever implementation status changes.
 - Move roadmap tasks only when acceptance criteria are met.
 - Distinguish authored, locally tested, CI-tested, and released functionality.
-- Record major architecture decisions in docs/decisions.
+- Record major architectural choices in docs/decisions.
 - Never claim a binary exists unless it was actually built and is available.
