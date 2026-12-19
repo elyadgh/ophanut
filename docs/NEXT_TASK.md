@@ -4,7 +4,7 @@ This file is the actionable queue for the next AI/developer session. Update it w
 
 ## Objective
 
-Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The parser/source documentation are merged in PR #7, and refresh orchestration is merged in PR #9 (squash commit `66773dfdc3afbab5b6c98ba3033edca94a767482`). The remaining work is a concrete HTTP adapter, a real SHA-256 provider, durable atomic storage, and full-source validation.
+Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The parser/source documentation are merged in PR #7, and refresh orchestration is merged in PR #9 (squash commit `66773dfdc3afbab5b6c98ba3033edca94a767482`). The concrete HTTP adapter, SHA-256 provider, and immutable filesystem snapshot store are now implemented in the separate `updater/` crate on the current feature branch; CI and live full-source validation remain.
 
 ## Current verified foundation
 
@@ -20,23 +20,24 @@ Finish the source-to-storage path for Iranian IPv4 and IPv6 CIDR datasets. The p
 ## Work sequence
 
 1. Refresh latest main, open PRs, and CI before editing.
-2. Implement a concrete HTTP adapter outside `ophanut-core`:
+2. Review and validate the new `updater/` crate; do not move network or filesystem dependencies into `ophanut-core`.
+3. Validate the full current source lists:
    - HTTPS only; reject redirects that change either requested URL.
    - Strict connect/read deadlines and streaming response caps (4 MiB per source file).
    - Fetch IPv4 and IPv6 source files independently and enforce HTTP 200 plus text/plain.
    - Normalize each source prefix to canonical CIDR notation, preserve duplicates, concatenate IPv4 lines then one newline then IPv6 lines (no trailing newline), and compute SHA-256 over this normalized payload. Store the payload and digest for read-back integrity; do not describe it as upstream authentication.
    - Supply UTC retrieval time, a monotonic dataset version, and source attribution.
-3. Provide a reviewed SHA-256 implementation and concrete durable atomic storage:
+4. Test recovery and persistence on Windows and Android adapters before claiming cross-platform durability. The current filesystem store uses immutable snapshots and best-effort directory syncing.
    - Write a candidate to a new temporary file.
    - Flush and read it back; verify the stored bytes against the recorded digest.
    - Atomically swap the active snapshot only after validation.
    - Preserve the previous last-known-good snapshot on every failure path.
-4. Validate the full current source lists:
+5. Add a controlled live-source validation run:
    - Parse every IPv4 and IPv6 prefix.
    - Record line/prefix counts, canonicalization changes, duplicates, and overlap report.
    - Reject unexpected overlaps or material count regressions unless reviewed.
-5. Add failure-injection tests for HTTP errors, timeout, redirect/path change, oversized response, invalid content type/UTF-8, bad digest output, malformed CIDR, wrong family, unexpected overlaps, disk-full/write failure, and interrupted replacement.
-6. Update source metadata, project status, roadmap, and handoff; merge only after review and green CI.
+6. Add failure-injection tests for transport timeout/redirect, oversized response, invalid content type/UTF-8, malformed CIDR, wrong family, unexpected overlaps, disk-full/write failure, corruption recovery, and interrupted publication.
+7. Update source metadata, project status, roadmap, and handoff; merge only after review and green CI.
 
 ## After A2
 
