@@ -11,9 +11,9 @@
 - Smart Router policy core merged to main in PR #6 (squash commit `049f75f85f25d003301718dea12555b443a301d7`).
 - Alpha A2 CIDR dataset parser/source foundation merged in PR #7 (squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`).
 - Current known state: Phase 1 — product requirements and networking-engine evaluation; Alpha A2 parser/source foundation is merged, with refresh orchestration proposed in PR #9.
-- Latest verified main SHA: `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`.
-- Latest verified main CI: GitHub Actions run `50498844276`, completed successfully. Formatting, all 33 Rust tests, and Clippy all passed.
-- PR #6 is merged. PR #7 (Iranian CIDR dataset foundation) is merged via `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`; post-merge CI run `50498844276` passed. PR #9 adds the refresh orchestrator; head CI run `50500243363` passed formatting, 49 tests, and Clippy. It is pending merge. PR #5 architecture documentation remains a separate draft PR.
+- Latest verified main SHA: `f61328c517a7d6c5b84faa432aa9b93dedb7f001` (docs-only status/handoff merge PR #8).
+- Latest verified main CI: GitHub Actions run `50499062148`, completed successfully. Formatting, all 33 Rust tests, and Clippy all passed.
+- PR #6 is merged. PR #7 (Iranian CIDR dataset foundation) is merged via `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`; post-merge CI run `50498844276` passed. PR #9 adds the refresh orchestrator; latest head CI run `50500396229` passed formatting, all 49 tests, and Clippy. It is pending merge. PR #5 architecture documentation remains a separate draft PR.
 - Product is **not a usable VPN client yet**. No tunnel or platform app exists.
 
 This snapshot is historical once main advances. Start every session by checking the actual latest main SHA, open PRs, and CI.
