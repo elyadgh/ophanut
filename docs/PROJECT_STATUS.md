@@ -38,7 +38,14 @@ CIDR dataset foundation squash merge: `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`
 - `docs/data-sources/README.md`: IPdeny source URLs, source limitations, redistribution requirements, fair-use limits, and refresh contract.
 - `docs/data-sources/IPdeny-Copyrights.txt`: preserved upstream notice for future redistribution of IPdeny zone data.
 - PR #7 merged via squash commit `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`; post-merge CI run `50498844276` passed formatting, all 33 Rust tests, and Clippy with warnings denied.
-- The parser is not a downloader or persistent store. No full source dataset is bundled; SHA-256 computation/verification, concrete atomic persistence, and scheduled refresh remain pending.
+- The parser and orchestration are not a concrete downloader or persistent store. No full source dataset is bundled; concrete HTTP transport, a real SHA-256 provider, durable atomic persistence, and scheduled refresh remain pending.
+
+## In review in PR #9 — refresh orchestration
+
+- Adds injected `DatasetSource`, `Sha256Provider`, and `DatasetStore` boundaries plus `refresh_ipdeny_dataset`.
+- Orchestrates IPv4/IPv6 fetch, HTTP status/content-type/size checks, exact final-URL enforcement, UTF-8 and address-family validation, digest generation, dataset parsing, overlap rejection, and atomic-store handoff.
+- Adds failure-path tests for redirects, bad responses, oversized files, invalid UTF-8, wrong address family, overlaps, fetch failures, invalid digest output, and store failures.
+- This is still a platform-neutral orchestration layer. It does not provide an actual HTTP client, cryptographic implementation, durable store, scheduler, or live-data validation.
 
 ## Not implemented
 
@@ -72,12 +79,12 @@ CIDR dataset foundation squash merge: `7d260e932277371dc0f75f91fc1ecf3504b8ceeb`
 
 ## Immediate next tasks
 
-1. Complete A2's HTTPS fetcher for IPdeny IPv4 and IPv6, with bounded responses, redirect restrictions, SHA-256 verification, and conservative refresh cadence.
-2. Implement concrete atomic persistence and tests proving the last-known-good dataset survives fetch, parse, digest, and storage failures.
-3. Run the parser against the full live source lists; record duplicate/overlap counts and reject unexpected overlap changes.
-4. Finish A2 acceptance and merge only after review and green CI.
-5. Then resume exact-version source, license, dependency, provenance, security, and platform-lifecycle audits for sing-box and Xray-core; resolve Mihomo's license discrepancy before considering it.
-6. Confirm required protocols/transports from actual intended server/profile use cases and record the engine recommendation in an ADR.
+1. Review and merge PR #9 only after its CI and code review pass.
+2. Implement a concrete HTTPS source adapter that enforces timeouts, response streaming limits, IPdeny URL restrictions, and conservative refresh cadence.
+3. Add a reviewed SHA-256 implementation and a durable atomic store with read-back digest checks and last-known-good preservation.
+4. Run the pipeline against the full live IPv4/IPv6 source files; record duplicate/overlap counts and reject unexpected overlap changes.
+5. Finish A2 acceptance and merge only after review and green CI.
+6. Then resume exact-version source, license, dependency, provenance, security, and platform-lifecycle audits for sing-box and Xray-core; resolve Mihomo's license discrepancy before considering it.
 
 Detailed next action: [docs/NEXT_TASK.md](NEXT_TASK.md). AI session handoff: [docs/AI_HANDOFF.md](AI_HANDOFF.md).
 
