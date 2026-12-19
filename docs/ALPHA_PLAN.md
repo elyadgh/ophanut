@@ -98,5 +98,5 @@ A2 parser/source foundation merged into main via PR #7 (squash commit `7d260e932
 - `docs/data-sources/README.md`: IPdeny source and update/redistribution contract.
 - `docs/data-sources/IPdeny-Copyrights.txt`: required source notice.
 - The full live IPdeny lists are not vendored yet; concrete transport, real SHA-256 implementation, platform storage, scheduled refresh, and full-source validation remain outstanding.
-- PR #9 proposes the orchestration layer and its failure-path tests; head CI run `50500243363` passed formatting, 49 Rust tests, and Clippy. Merge only after review.
+- PR #9 proposes the orchestration layer and its failure-path tests; head CI run `50500502574` passed formatting, 49 Rust tests, and Clippy. Merge only after review.
 - Post-merge Core CI run `50498844276` passed formatting, all 33 Rust tests, and Clippy.
