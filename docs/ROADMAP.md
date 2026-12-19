@@ -15,6 +15,10 @@ Status: foundation implemented; Core CI passed on 2026-12-18.
 
 Exit criteria: CI green; core API reviewed; test claims backed by execution.
 
+## Alpha — Smart Router first vertical slice
+
+See [ALPHA_PLAN.md](ALPHA_PLAN.md) for the task breakdown and acceptance gates. A1 policy code is authored in the alpha feature branch; CI validation is pending. IP data ingestion, OS routing, DNS, fail-closed enforcement, and client UI are not implemented.
+
 ## Phase 1 — specifications and engine selection
 
 Status: preliminary comparison drafted. The owner confirmed personal/free use, no commercial sale planned, and copyleft acceptable in principle. Engine selection remains pending exact-version technical, security, provenance, and license-compliance audits.
