@@ -181,38 +181,35 @@ pub struct FileDatasetStore {
     root: PathBuf,
 }
 
-/// Run one explicit refresh attempt using the concrete HTTPS, SHA-256, and
-/// filesystem adapters. Scheduling and retry policy belong to the owning app.
+#[derive(Debug)]
+pub enum RefreshOnceError {
+    Setup(io::Error),
+    Client(reqwest::Error),
+    Refresh(DatasetRefreshError<HttpSourceError, FileStoreError>),
+}
+
+/// Run one explicit, cross-process-serialized refresh attempt using the
+/// concrete HTTPS, SHA-256, and filesystem adapters. Scheduling and retries
+/// belong to the owning application.
 pub fn refresh_once(
     store_root: impl Into<PathBuf>,
     build: DatasetBuildMetadata,
-) -> Result<CidrDataset, DatasetRefreshError<HttpSourceError, FileStoreError>> {
+) -> Result<CidrDataset, RefreshOnceError> {
     let store_root = store_root.into();
-    fs::create_dir_all(&store_root).map_err(|error| DatasetRefreshError::Fetch {
-        family: ophanut_core::ip_dataset::SourceFileKind::Ipv4,
-        error: HttpSourceError::Read(error),
-    })?;
+    fs::create_dir_all(&store_root).map_err(RefreshOnceError::Setup)?;
     let refresh_lock = OpenOptions::new()
         .create(true)
         .truncate(false)
         .read(true)
         .write(true)
         .open(store_root.join(".refresh.lock"))
-        .map_err(|error| DatasetRefreshError::Fetch {
-            family: ophanut_core::ip_dataset::SourceFileKind::Ipv4,
-            error: HttpSourceError::Read(error),
-        })?;
-    FileExt::lock_exclusive(&refresh_lock).map_err(|error| DatasetRefreshError::Fetch {
-        family: ophanut_core::ip_dataset::SourceFileKind::Ipv4,
-        error: HttpSourceError::Read(error),
-    })?;
+        .map_err(RefreshOnceError::Setup)?;
+    FileExt::lock_exclusive(&refresh_lock).map_err(RefreshOnceError::Setup)?;
 
-    let mut source = HttpIpdenySource::new().map_err(|error| DatasetRefreshError::Fetch {
-        family: ophanut_core::ip_dataset::SourceFileKind::Ipv4,
-        error: HttpSourceError::Client(error),
-    })?;
+    let mut source = HttpIpdenySource::new().map_err(RefreshOnceError::Client)?;
     let mut store = FileDatasetStore::new(store_root);
-    let result = refresh_ipdeny_dataset(&mut source, &RealSha256, &mut store, build);
+    let result = refresh_ipdeny_dataset(&mut source, &RealSha256, &mut store, build)
+        .map_err(RefreshOnceError::Refresh);
     let _ = FileExt::unlock(&refresh_lock);
     result
 }
