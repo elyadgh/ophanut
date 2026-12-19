@@ -1,9 +1,8 @@
 # OPHANUT — Project status
 
-Last updated: 2026-12-18  
+Last updated: 2026-12-19  
 Repository: elyadgh/ophanut  
-Last verified main SHA before this documentation PR: `6dd3a097cea1c4654afc59f406c1442ddd6331e7`  
-Latest main CI run for that SHA: `50341696167` — success
+Smart Router squash merge: `049f75f85f25d003301718dea12555b443a301d7` (PR #6)
 
 ## Executive status
 
@@ -11,11 +10,12 @@ Latest main CI run for that SHA: `50341696167` — success
 **Product readiness:** not usable as a VPN client.  
 **Distribution intent:** personal/free use; no commercial sale or monetization planned; copyleft is acceptable in principle. Current Apache-2.0 license for original OPHANUT code remains unchanged.
 
-## Alpha branch work (not yet merged or CI-validated)
+## Implemented in main — Smart Router policy core
 
-- `core/src/smart_router.rs`: deterministic platform-neutral route-policy engine authored on `feat/alpha-smart-router-core`.
-- Supports IPv4/IPv6 CIDR, domain suffix, app ID, Direct/Proxy/Block actions, explicit default policy, rule priority, and validation.
-- Eleven new unit tests authored; CI execution is pending. This code decides routes only; it does not configure OS networking or provide leak protection.
+- `core/src/smart_router.rs`, exported as `ophanut_core::smart_router`.
+- Supports IPv4/IPv6 CIDR, domain suffix, app ID, Direct/Proxy/Block actions, explicit default policy, deterministic priority, and validation.
+- PR #6 merged after CI run `50484105110` passed formatting, all 18 Rust tests (including 11 Smart Router tests), and Clippy.
+- This is policy evaluation only; it does not configure OS networking, forward packets, create a VPN, or provide leak protection.
 
 ## Implemented in the repository
 
@@ -25,7 +25,7 @@ Latest main CI run for that SHA: `50341696167` — success
 - Basic connection-profile validation.
 - Latency and traffic-counter data structures.
 - Deterministic candidate ordering helper for Smart Connect.
-- Seven Rust unit tests.
+- Eighteen Rust unit tests (including 11 Smart Router policy tests).
 - GitHub Actions CI for formatting, Rust unit tests, and Clippy.
 - Architecture, development, security, release, and reference-audit documentation.
 - Preliminary Android/Windows engine comparison in `docs/ENGINE_EVALUATION.md`.
@@ -53,9 +53,9 @@ Latest main CI run for that SHA: `50341696167` — success
 | Repository and architecture docs | Done | Current main tree inspected |
 | Reference architecture review | Partial | First-pass review only; not a full security audit |
 | Rust unit tests authored | Done | `core/src/lib.rs` |
-| Rust formatting | Passed | Main workflow run `50341696167` |
-| Rust unit tests executed | Passed | Main workflow run `50341696167`; 7 passed |
-| Rust Clippy | Passed | Main workflow run `50341696167`; warnings denied |
+| Rust formatting | Passed | PR #6 workflow run `50484105110` |
+| Rust unit tests executed | Passed | PR #6 workflow run `50484105110`; 18 passed |
+| Rust Clippy | Passed | PR #6 workflow run `50484105110`; warnings denied |
 | Android build | Not started | Android module does not exist |
 | Windows build | Not started | Desktop module does not exist |
 | Engine/dependency audit | Partial | Preliminary comparison only; exact-version audit pending |
