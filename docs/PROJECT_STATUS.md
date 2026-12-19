@@ -25,11 +25,19 @@ Smart Router squash merge: `049f75f85f25d003301718dea12555b443a301d7` (PR #6)
 - Basic connection-profile validation.
 - Latency and traffic-counter data structures.
 - Deterministic candidate ordering helper for Smart Connect.
-- Eighteen Rust unit tests (including 11 Smart Router policy tests).
+- Thirty-three Rust unit tests on the PR #7 head (including 11 Smart Router policy tests and 15 CIDR dataset tests).
 - GitHub Actions CI for formatting, Rust unit tests, and Clippy.
 - Architecture, development, security, release, and reference-audit documentation.
 - Preliminary Android/Windows engine comparison in `docs/ENGINE_EVALUATION.md`.
-- AI continuation documentation and repository-level AI contributor instructions are being added in this change.
+- AI continuation documentation and repository-level AI contributor instructions.
+
+## In progress in PR #7 — CIDR dataset foundation
+
+- `core/src/ip_dataset.rs`: versioned v1 envelope parser, metadata validation, IPv4/IPv6 canonicalization, deduplication, overlap reporting, input-size/prefix-count limits, and an atomic-store interface.
+- `docs/data-sources/README.md`: IPdeny source URLs, source limitations, redistribution requirements, fair-use limits, and refresh contract.
+- `docs/data-sources/IPdeny-Copyrights.txt`: preserved upstream notice for future redistribution of IPdeny zone data.
+- PR #7 head `260c3a546dbd110f72d7a8b841e7adc22db3ee63`; CI run `50498639157` passed formatting, all 33 Rust tests, and Clippy with warnings denied.
+- The parser is not a downloader or persistent store. No full source dataset is bundled; SHA-256 computation/verification and concrete atomic persistence remain pending.
 
 ## Not implemented
 
@@ -52,10 +60,10 @@ Smart Router squash merge: `049f75f85f25d003301718dea12555b443a301d7` (PR #6)
 |---|---|---|
 | Repository and architecture docs | Done | Current main tree inspected |
 | Reference architecture review | Partial | First-pass review only; not a full security audit |
-| Rust unit tests authored | Done | `core/src/lib.rs` |
-| Rust formatting | Passed | PR #6 workflow run `50484105110` |
-| Rust unit tests executed | Passed | PR #6 workflow run `50484105110`; 18 passed |
-| Rust Clippy | Passed | PR #6 workflow run `50484105110`; warnings denied |
+| Rust unit tests authored | Done | `core/src/lib.rs` and `core/src/ip_dataset.rs` |
+| Rust formatting | Passed | PR #6 run `50484105110`; PR #7 run `50498639157` |
+| Rust unit tests executed | Passed | PR #6: 18; PR #7: 33 passed in run `50498639157` |
+| Rust Clippy | Passed | PR #6 and PR #7 run `50498639157`; warnings denied |
 | Android build | Not started | Android module does not exist |
 | Windows build | Not started | Desktop module does not exist |
 | Engine/dependency audit | Partial | Preliminary comparison only; exact-version audit pending |
@@ -63,12 +71,12 @@ Smart Router squash merge: `049f75f85f25d003301718dea12555b443a301d7` (PR #6)
 
 ## Immediate next tasks
 
-1. Inspect latest main, open PRs, and CI before beginning.
-2. Complete exact-version source, license, dependency, provenance, security, and platform-lifecycle audits for sing-box and Xray-core; resolve Mihomo's license discrepancy before considering it.
-3. Confirm required protocols/transports from actual intended server/profile use cases; do not infer requirements from enum names.
-4. Record the engine recommendation and alternatives in a dedicated ADR.
-5. Prototype engine lifecycle and TUN integration on one platform before full UI work.
-6. Create independent Windows and Android shells after platform boundaries and engine interface are clear.
+1. Complete A2's HTTPS fetcher for IPdeny IPv4 and IPv6, with bounded responses, redirect restrictions, SHA-256 verification, and conservative refresh cadence.
+2. Implement concrete atomic persistence and tests proving the last-known-good dataset survives fetch, parse, digest, and storage failures.
+3. Run the parser against the full live source lists; record duplicate/overlap counts and reject unexpected overlap changes.
+4. Finish A2 acceptance and merge only after review and green CI.
+5. Then resume exact-version source, license, dependency, provenance, security, and platform-lifecycle audits for sing-box and Xray-core; resolve Mihomo's license discrepancy before considering it.
+6. Confirm required protocols/transports from actual intended server/profile use cases and record the engine recommendation in an ADR.
 
 Detailed next action: [docs/NEXT_TASK.md](NEXT_TASK.md). AI session handoff: [docs/AI_HANDOFF.md](AI_HANDOFF.md).
 
