@@ -494,7 +494,7 @@ mod tests {
     fn file_store_reports_corruption_when_no_valid_snapshot_remains() {
         let directory = tempfile::tempdir().unwrap();
         let mut store = FileDatasetStore::new(directory.path());
-        let first = candidate("20261219T130000Z-000001", "192.0.2.0/24\\n2001:db8::/32");
+        let first = candidate("20261219T130000Z-000001", "192.0.2.0/24\n2001:db8::/32");
         store.replace_atomically(first).unwrap();
 
         let path = directory.path().join(snapshot_filename("20261219T130000Z-000001"));
