@@ -10,7 +10,7 @@ Deliver a testable first alpha of destination-based routing policy: configured I
 - [x] Create a focused feature branch from the latest main commit.
 - [x] Confirm current main CI is green before changes.
 - [x] Keep this work separate from the documentation-only architecture PR.
-- [ ] Review the feature PR and its CI before merge.
+- [x] Review PR #6 and merge after CI passed.
 
 ### A1 — Platform-neutral routing policy
 - [x] IPv4 and IPv6 CIDR matching.
@@ -19,7 +19,7 @@ Deliver a testable first alpha of destination-based routing policy: configured I
 - [x] Explicit default action.
 - [x] Deterministic priority and tie ordering.
 - [x] Validate malformed rules, duplicate IDs, and empty proxy IDs.
-- [ ] Run fmt, unit tests, and Clippy in CI and fix any findings.
+- [x] Run fmt, unit tests, and Clippy in CI; fix formatting findings; final run passed (18 tests total, 11 new Smart Router tests).
 
 ### A2 — IP range data source
 - [ ] Define a versioned, source-attributed CIDR dataset format.
@@ -56,7 +56,7 @@ Deliver a testable first alpha of destination-based routing policy: configured I
 - [ ] Keep app-specific routing hidden unless the platform capability is verified.
 
 ### A7 — Alpha acceptance
-- [ ] CI green on the feature PR.
+- [x] CI green on the feature PR (run `50484105110`).
 - [ ] Unit and integration tests cover CIDR, rule precedence, DNS, IPv4/IPv6, and fail-closed cases.
 - [ ] One platform has a repeatable end-to-end test with a real engine and TUN.
 - [ ] A test report records the OS, engine version, route behavior, observed egress, and known limitations.
@@ -82,8 +82,8 @@ Deliver a testable first alpha of destination-based routing policy: configured I
 
 ## Current alpha slice
 
-Implemented in this branch:
+Merged into main via PR #6 (squash commit `049f75f85f25d003301718dea12555b443a301d7`):
 - `core/src/smart_router.rs`
 - exported as `ophanut_core::smart_router`
 - IPv4/IPv6 CIDR matching and policy decisions
-- tests authored; CI execution is pending
+- 11 Smart Router unit tests pass in CI
