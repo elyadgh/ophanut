@@ -29,7 +29,9 @@ Deliver a testable first alpha of destination-based routing policy: configured I
 - [x] Define the atomic dataset-store boundary; parsing/validation completes before a store is asked to replace its active snapshot.
 - [x] Add platform-neutral refresh orchestration using injected source, SHA-256, and store interfaces; validate HTTP metadata, exact URLs, size, UTF-8, expected address family, and overlap policy before storage.
 - [x] Implement a concrete HTTPS adapter with timeouts, streaming limits, exact URL pinning, redirect rejection, and conservative request spacing.
-- [x] Provide a real SHA-256 implementation and immutable versioned filesystem snapshot storage with read-back integrity checks, inter-process locking, and last-known-good retention.\n- [x] Add an operator CLI for explicit one-shot refresh and status inspection, with help output and strict argument parsing (PR #14 and #15).\n- [x] Add a cross-platform concurrent-writer test proving that racing valid snapshots cannot replace the highest accepted version with an older one (PR #16).
+- [x] Provide a real SHA-256 implementation and immutable versioned filesystem snapshot storage with read-back integrity checks, inter-process locking, and last-known-good retention.
+- [x] Add an operator CLI for explicit one-shot refresh and status inspection, with help output and strict argument parsing (PR #14 and #15).
+- [x] Add a cross-platform concurrent-writer test proving that racing valid snapshots cannot replace the highest accepted version with an older one (PR #16).
 - [ ] Validate the full live IPv4/IPv6 source lists and record actual duplicate/overlap counts.
 - [ ] Test storage recovery and durability on Windows and Android target filesystems.
 - [ ] Do not hardcode a guessed list of Iranian prefixes.
