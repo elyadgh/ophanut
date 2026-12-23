@@ -564,6 +564,46 @@ mod tests {
     }
 
     #[test]
+    fn concurrent_writers_preserve_the_highest_valid_version() {
+        use std::sync::{Arc, Barrier};
+
+        let directory = tempfile::tempdir().unwrap();
+        let versions = [
+            ("20261219T130000Z-000001", "192.0.2.0/24\n2001:db8::/32"),
+            ("20261219T130000Z-000002", "192.0.3.0/24\n2001:db9::/32"),
+            ("20261219T130000Z-000003", "192.0.4.0/24\n2001:db10::/32"),
+            ("20261219T130000Z-000004", "192.0.5.0/24\n2001:db11::/32"),
+        ];
+        let barrier = Arc::new(Barrier::new(versions.len()));
+        let mut writers = Vec::new();
+
+        for (version, payload) in versions {
+            let root = directory.path().to_path_buf();
+            let candidate = candidate(version, payload);
+            let barrier = Arc::clone(&barrier);
+            writers.push(std::thread::spawn(move || {
+                let mut store = FileDatasetStore::new(root);
+                barrier.wait();
+                store.replace_atomically(candidate)
+            }));
+        }
+
+        for writer in writers {
+            match writer.join().unwrap() {
+                Ok(()) | Err(FileStoreError::VersionRegression) => {}
+                Err(error) => panic!("unexpected concurrent writer error: {error:?}"),
+            }
+        }
+
+        let latest = FileDatasetStore::new(directory.path())
+            .load_latest()
+            .unwrap()
+            .expect("at least one writer must publish a valid snapshot");
+        assert_eq!(latest.metadata.version, versions[3].0);
+        assert_eq!(latest.source_payload.as_slice(), versions[3].1.as_bytes());
+    }
+
+    #[test]
     fn file_store_falls_back_to_previous_valid_snapshot_if_latest_is_corrupt() {
         let directory = tempfile::tempdir().unwrap();
         let mut store = FileDatasetStore::new(directory.path());
