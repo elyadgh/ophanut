@@ -600,7 +600,7 @@ mod tests {
             .unwrap()
             .expect("at least one writer must publish a valid snapshot");
         assert_eq!(latest.metadata.version, versions[3].0);
-        assert_eq!(latest.source_payload, versions[3].1.as_bytes());
+        assert_eq!(latest.source_payload.as_slice(), versions[3].1.as_bytes());
     }
 
     #[test]
